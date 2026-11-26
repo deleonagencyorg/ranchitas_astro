@@ -27,6 +27,8 @@ const cityLabel = locale === 'es' ? 'Ciudad' : 'City';
 const countryPlaceholder = locale === 'es' ? 'Selecciona tu país' : 'Select your country';
 const departmentPlaceholder = locale === 'es' ? 'Primero selecciona un país' : 'First select a country';
 const contactReasonPlaceholder = locale === 'es' ? 'Selecciona el tipo de consulta' : 'Select the type of inquiry';
+const countryInputPlaceholder = locale === 'es' ? 'ESCRIBE TU PAÍS' : 'WRITE YOUR COUNTRY';
+const cityInputPlaceholder = locale === 'es' ? 'ESCRIBE TU CIUDAD' : 'WRITE YOUR CITY';
 
 // Get API configuration from environment variables
 const apiHost = import.meta.env.PUBLIC_CONTACT_API_HOST || 'https://api-crm.yummiespromociones.com/api';
@@ -36,16 +38,16 @@ const contactFormPath = import.meta.env.PUBLIC_CONTACT_FORM_PATH || '/api/v1/aut
 // Dynamic field labels based on language
 const dynamicLabels = {
   es: {
-    clientCode: 'Código de Cliente',
-    areaOfInterest: 'Área de Interés',
+    clientCode: 'Código de cliente',
+    areaOfInterest: 'Áreas de Interés',
     message: 'Mensaje',
-    requestType: 'Tipo de Solicitud',
+    requestType: 'Tipo de solicitud',
     interest: 'Interés',
-    question: 'Pregunta o Solicitud',
+    question: 'Pregunta o solicitud',
     comments: 'Comentarios',
-    file: 'Adjuntar Archivo',
+    file: 'Adjuntar archivo',
     fileHelp: 'PDF, JPG, PNG (máx. 10MB)',
-    areaOfInterestSupplier: 'Área de Interés',
+    areaOfInterestSupplier: 'Área de interés',
     commentsEthics: 'Escribe tus comentarios. Si eres empleado Dinant especifica tu cargo'
   },
   en: {
@@ -104,12 +106,12 @@ const options = dynamicOptions[locale];
   }
 </style>
 
-<div class="bg-orange rounded-2xl p-8" transition:name="contact-form">
+<div class="bg-orange rounded-2xl p-10" transition:name="contact-form">
   <h2 class="text-white text-center md:text-2xl uppercase font-sans text-2xl font-bold mb-6">
     {contact.form.title}
   </h2>
 
-  <form class="space-y-6 shadow-md" id="contactForm">
+  <form class="space-y-6" id="contactForm">
   <!-- Fila para Contact Reason y Country -->
   <div class="flex flex-col md:flex-row gap-6">
     <!-- Contact Reason Dropdown -->
@@ -155,6 +157,14 @@ const options = dynamicOptions[locale];
       >
         <option value="">{countryPlaceholder}</option>
       </select>
+      <input 
+        type="text" 
+        name="country" 
+        id="countryInput"
+        placeholder={countryInputPlaceholder}
+        class="hidden w-full font-semibold uppercase flex justify-center text-white items-center gap-5 p-[15px_20px] border-[1.5px] border-white rounded-full bg-orange placeholder:text-white/70 text-white focus:text-black focus:bg-white focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+        disabled
+      />
     </div>
   </div>
 
@@ -170,10 +180,18 @@ const options = dynamicOptions[locale];
         id="departmentSelect"
         required
         disabled
-        class="w-full font-semibold uppercase flex justify-center text-white items-center gap-5 p-[15px_20px] border-[1.5px] border-white rounded-full bg-orange focus:text-black focus:bg-white focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+        class="w-full font-semibold uppercase flex justify-center text-white items-center gap-5 p-[15px_20px] border-[1.5px] border-white rounded-full bg-orange focus:text-black focus:bg-white focus:ring-2 focus:ring-primary focus:border-transparent transition-all disabled:opacity-50 disabled:cursor-not-allowed"
       >
         <option value="">{departmentPlaceholder}</option>
       </select>
+      <input 
+        type="text" 
+        name="city" 
+        id="departmentInput"
+        placeholder={cityInputPlaceholder}
+        class="hidden w-full font-semibold uppercase flex justify-center text-white items-center gap-5 p-[15px_20px] border-[1.5px] border-white rounded-full bg-orange placeholder:text-white/70 text-white focus:text-black focus:bg-white focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+        disabled
+      />
     </div>
     
     <!-- Name -->
@@ -216,26 +234,26 @@ const options = dynamicOptions[locale];
         type="number" 
         name="phone" 
         placeholder={contact.form.phone.placeholder}
-        class="w-full px-4 py-3 border-[1.5px] border-white rounded-full placeholder:text-white bg-orange text-white focus:text-black focus:bg-white focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+        class="w-full uppercase px-4 py-3 border-[1.5px] border-white rounded-full placeholder:text-white bg-orange text-white focus:text-black focus:bg-white focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
       />
     </div>
   </div>
 
   <!-- Fila para comentario -->
-  <div class="flex flex-col md:flex-row gap-6">
-    <div class="flex-1">
-      <label class="block text-white uppercase font-semibold  mb-2">
-        {contact.form.message.label} *
-      </label>
-      <textarea 
-        name="message" 
-        required
-        rows="4"
-        placeholder={contact.form.message.placeholder}
-        class="w-full px-4 py-3 border-[1.5px] border-white rounded-2xl bg-orange text-white placeholder:text-white focus:text-black focus:bg-white focus:ring-2 focus:ring-primary focus:border-transparent transition-all resize-none"
-      ></textarea>
-    </div>
-  </div>
+      <div class="flex flex-col gap-2.5">
+        <label class="block text-white uppercase font-semibold  mb-2">
+          {contact.form.message.label} *
+        </label>
+        <textarea 
+          name="message" 
+          required
+          rows="4"
+          placeholder={contact.form.message.placeholder}
+          class="w-full px-4 py-3 border-[1.5px] border-white rounded-lg bg-orange text-white focus:text-black focus:bg-white focus:ring-2 focus:ring-primary focus:border-transparent transition-all resize-none uppercase placeholder:text-white placeholder:opacity-100"
+        ></textarea>
+      </div>
+
+  
 
   <!-- Dynamic Fields Container -->
   <div id="dynamicFields" class="space-y-6">
@@ -275,28 +293,28 @@ const options = dynamicOptions[locale];
     
     // Dynamic labels based on language
     const labels = locale === 'es' ? {
-      clientCode: 'Código de Cliente',
-      areaOfInterest: 'Área de Interés',
-      message: 'Mensaje',
-      requestType: 'Tipo de Solicitud',
-      interest: 'Interés',
-      question: 'Pregunta o Solicitud',
-      comments: 'Comentarios',
-      file: 'Adjuntar Archivo',
+      clientCode: 'CÓDIGO DE CLIENTE',
+      areaOfInterest: 'ÁREA DE INTERÉS',
+      message: 'MENSAJE',
+      requestType: 'TIPO DE SOLICITUD',
+      interest: 'INTERÉS',
+      question: 'PREGUNTA O SOLICITUD',
+      comments: 'COMENTARIOS',
+      file: 'ADJUNTAR ARCHIVO',
       fileHelp: 'PDF, JPG, PNG (máx. 10MB)',
-      areaOfInterestSupplier: 'Área de Interés',
+      areaOfInterestSupplier: 'ÁREA DE INTERÉS',
       commentsEthics: 'Escribe tus comentarios. Si eres empleado Dinant especifica tu cargo'
     } : {
-      clientCode: 'Client Code',
-      areaOfInterest: 'Area of Interest',
-      message: 'Message',
-      requestType: 'Request Type',
-      interest: 'Interest',
-      question: 'Question or Request',
-      comments: 'Comments',
-      file: 'Attach File',
+      clientCode: 'CLIENT CODE',
+      areaOfInterest: 'AREA OF INTEREST',
+      message: 'MESSAGE',
+      requestType: 'REQUEST TYPE',
+      interest: 'INTEREST',
+      question: 'QUESTION OR REQUEST',
+      comments: 'COMMENTS',
+      file: 'ATTACH FILE',
       fileHelp: 'PDF, JPG, PNG (max. 10MB)',
-      areaOfInterestSupplier: 'Area of Interest',
+      areaOfInterestSupplier: 'AREA OF INTEREST',
       commentsEthics: 'Write your comments. If you are a Dinant employee specify your position'
     };
     
@@ -482,7 +500,9 @@ const options = dynamicOptions[locale];
   function initFormFunctionality() {
     const contactReasonSelect = document.getElementById('contactReasonSelect');
     const countrySelect = document.getElementById('countrySelect');
+    const countryInput = document.getElementById('countryInput');
     const citySelect = document.getElementById('departmentSelect');
+    const cityInput = document.getElementById('departmentInput');
     const dynamicFields = document.getElementById('dynamicFields');
     const form = document.getElementById('contactForm');
 
@@ -490,7 +510,9 @@ const options = dynamicOptions[locale];
     console.log('Form elements found:', {
       contactReasonSelect: !!contactReasonSelect,
       countrySelect: !!countrySelect,
+      countryInput: !!countryInput,
       citySelect: !!citySelect,
+      cityInput: !!cityInput,
       dynamicFields: !!dynamicFields,
       form: !!form
     });
@@ -502,6 +524,68 @@ const options = dynamicOptions[locale];
     if (!contactReasonSelect || !countrySelect || !citySelect || !dynamicFields || !form) {
       console.error('Required form elements not found');
       return;
+    }
+
+    function toggleExportLocationFields(selectedReason) {
+      const isExports = selectedReason === 'Exportaciones' || selectedReason === 'Exports';
+
+      if (isExports) {
+        if (countrySelect && countryInput) {
+          countrySelect.classList.add('hidden');
+          countrySelect.disabled = true;
+          countrySelect.removeAttribute('required');
+
+          countryInput.classList.remove('hidden');
+          countryInput.disabled = false;
+          countryInput.setAttribute('required', 'required');
+        }
+
+        if (citySelect && cityInput) {
+          citySelect.classList.add('hidden');
+          citySelect.disabled = true;
+          citySelect.removeAttribute('required');
+
+          cityInput.classList.remove('hidden');
+          cityInput.disabled = false;
+          cityInput.setAttribute('required', 'required');
+        }
+      } else {
+        if (countrySelect && countryInput) {
+          countryInput.classList.add('hidden');
+          countryInput.disabled = true;
+          countryInput.removeAttribute('required');
+          countryInput.value = '';
+
+          countrySelect.classList.remove('hidden');
+          countrySelect.setAttribute('required', 'required');
+
+          if (!selectedReason) {
+            countrySelect.disabled = true;
+            countrySelect.classList.add('disabled:opacity-50', 'disabled:cursor-not-allowed');
+          } else {
+            countrySelect.disabled = false;
+            countrySelect.classList.remove('disabled:opacity-50', 'disabled:cursor-not-allowed');
+          }
+        }
+
+        if (citySelect && cityInput) {
+          cityInput.classList.add('hidden');
+          cityInput.disabled = true;
+          cityInput.removeAttribute('required');
+          cityInput.value = '';
+
+          citySelect.classList.remove('hidden');
+          citySelect.setAttribute('required', 'required');
+
+          if (!countrySelect || !countrySelect.value) {
+            citySelect.disabled = true;
+            citySelect.classList.add('disabled:opacity-50', 'disabled:cursor-not-allowed');
+          } else {
+            citySelect.disabled = false;
+            citySelect.classList.remove('disabled:opacity-50', 'disabled:cursor-not-allowed');
+          }
+        }
+      }
     }
 
     // Populate countries
@@ -522,15 +606,7 @@ const options = dynamicOptions[locale];
       const selectedReason = this.value;
       console.log('Contact reason changed to:', selectedReason);
       
-      // Enable country selector when a contact reason is selected
-      if (selectedReason && countrySelect) {
-        countrySelect.disabled = false;
-        countrySelect.classList.remove('disabled:opacity-50', 'disabled:cursor-not-allowed');
-      } else if (countrySelect) {
-        countrySelect.disabled = true;
-        countrySelect.classList.add('disabled:opacity-50', 'disabled:cursor-not-allowed');
-      }
-      
+      toggleExportLocationFields(selectedReason);
       updateDynamicFields(selectedReason);
     };
 
@@ -544,7 +620,7 @@ const options = dynamicOptions[locale];
       if (selectedCountry && countriesData[selectedCountry]) {
         // Enable city select
         citySelect.disabled = false;
-        citySelect.classList.remove('disabled:bg-gray-100', 'disabled:cursor-not-allowed');
+        citySelect.classList.remove('disabled:opacity-50', 'disabled:cursor-not-allowed');
         
         // Add cities for selected country
         countriesData[selectedCountry].forEach(function(city) {
@@ -556,7 +632,7 @@ const options = dynamicOptions[locale];
       } else {
         // Disable city select if no country selected
         citySelect.disabled = true;
-        citySelect.classList.add('disabled:bg-gray-100', 'disabled:cursor-not-allowed');
+        citySelect.classList.add('disabled:opacity-50', 'disabled:cursor-not-allowed');
       }
     };
 
@@ -607,9 +683,10 @@ const options = dynamicOptions[locale];
           
           // Reset form
           this.reset();
+          toggleExportLocationFields('');
           if (citySelect) {
             citySelect.disabled = true;
-            citySelect.classList.add('disabled:bg-gray-100', 'disabled:cursor-not-allowed');
+            citySelect.classList.add('disabled:opacity-50', 'disabled:cursor-not-allowed');
             citySelect.innerHTML = `<option value="">${departmentPlaceholder}</option>`;
           }
           if (dynamicFields) {
@@ -634,6 +711,7 @@ const options = dynamicOptions[locale];
     
     // Initialize dynamic fields with default contact reason if selected
     if (contactReasonSelect.value) {
+      toggleExportLocationFields(contactReasonSelect.value);
       updateDynamicFields(contactReasonSelect.value);
     }
   }
@@ -716,10 +794,6 @@ const options = dynamicOptions[locale];
           <option value="">${locale === 'es' ? 'Selecciona una opción' : 'Select an option'}</option>
           ${options.clientAreaOfInterest.map(option => `<option value="${option}">${option}</option>`).join('')}
         </select>
-      </div>
-      <div>
-        <label class="block text-white font-medium mb-2">${labels.message}</label>
-        <textarea name="message" rows="4" class="w-full px-4 py-3 border-[1.5px] border-white rounded-lg bg-[#F04F00] text-white focus:text-black focus:bg-white focus:ring-2 focus:ring-primary focus:border-transparent transition-all resize-none"></textarea>
       </div>
       <div>
         <label class="block text-white font-medium mb-2">${labels.file}</label>

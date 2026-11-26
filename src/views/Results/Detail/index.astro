@@ -6,6 +6,7 @@ import './styles.css';
 import LocalizedImage from '../../../components/common/LazyImage.astro';
 import { logos } from '../../../config/assets';
 import RecipesCarousel from '../../../components/recipes/RecipesCarousel.astro';
+import VideoModal from '../../../components/common/VideoModal.astro';
 
 
 // Interfaces locales
@@ -218,7 +219,7 @@ if (allProductsArray.length > 1) {
 
     </div>
 
-    <div class="md:mt-[0] container mx-auto px-6 py-5 flex flex-col xl:flex-row gap-4 items-center lg:justify-center xl:justify-start">
+    <div class="md:mt-[0] container mx-auto px-4 sm:px-6 lg:px-12 py-5 flex flex-col xl:flex-row gap-4 items-center lg:justify-center xl:justify-start">
       {/* Contenedor de la imagen del lado izquierdo */}
       <div class="xl:w-[600px] md:w-[600px] lg:w-[600px] w-[300px] bg-[#1a54d2] rounded-[40px] shadow-xl flex flex-col items-center p-6">
         
@@ -335,3 +336,5 @@ if (allProductsArray.length > 1) {
     initProductDetail();
   });
 </script>
+
+<VideoModal />

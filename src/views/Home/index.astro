@@ -4,6 +4,7 @@ import LazyImage from '../../components/common/LazyImage.astro';
 // Component Imports
 import VideoCarousel from '../../components/common/VideoCarousel/index.astro';
 import RecipesCarousel from "../../components/recipes/RecipesCarousel.astro";
+import VideoModal from "../../components/common/VideoModal.astro";
 import ProductsCarousel from '../../components/common/ProductsCarousel/index.astro';
 import MasonryGallery from '../../components/gallery/MasonryGallery.astro';
 import PixelGrid from '../../components/atoms/PixelGrid.astro';
@@ -11,7 +12,7 @@ import BlogCard from '../../components/blog/BlogCard.astro';
 import CardVideo from '../../components/common/cardVideo/index.astro';
 import CardQuiz from '../../components/common/cardQuiz/index.astro';
 import QuizModal from '../../components/quiz/QuizModal.astro';
-
+import Carousel from '../../components/common/Carousel/index.astro';
 
 // Style Imports
 import './styles.css';
@@ -20,6 +21,8 @@ import './styles.css';
 import { t, getLocale } from '../../i18n/i18n';
 import { InstagramEmbed } from 'react-social-media-embed';
 import { main } from 'framer-motion/client';
+import { detectLocale } from '../../services/geoService';
+import { enrichSlidesWithRegions, filterSlidesByCountry } from '../../utils/sliderUtils';
 
 
 
@@ -46,18 +49,23 @@ const zibasBrand = brandsList.find((brand: any) => brand.id === 'ranchitas');
 const zibasProducts = zibasBrand?.products || [];
 
 const commonAssets = t('assets.slider', { namespace: 'common', locale: currentLang }) || [];
-const slides = Array.isArray(commonAssets)
+const slidesRaw = Array.isArray(commonAssets)
   ? commonAssets
-    .filter(asset => asset && typeof asset === 'object' && asset.desktop && asset.mobile)
-    .map(asset => ({
-      desktop: asset.desktop,
-      mobile: asset.mobile,
-      alt: asset.alt || "Ranchitas",
-      title: asset.title || '',
-      subtitle: asset.description || '',
-      link: asset.url || asset.link || ''
-    }))
+      .filter((asset: any) => asset && typeof asset === 'object' && asset.desktop && asset.mobile)
+      .map((asset: any) => ({
+        desktop: asset.desktop,
+        mobile: asset.mobile,
+        alt: asset.alt || "Ranchitas",
+        title: asset.title || '',
+        subtitle: asset.description || '',
+        link: asset.url || asset.link || '#'
+      }))
   : [];
+
+// Detectar país y filtrar slides según ubicación
+const { country: countryCode } = detectLocale(Astro.request);
+const slidesWithRegions = enrichSlidesWithRegions(slidesRaw);
+const slides = filterSlidesByCountry(slidesWithRegions, countryCode);
 
 // Load latest blog posts by current language from markdown
 const blogModules = import.meta.glob('../../locales/*/blog/*.md');
@@ -72,7 +80,7 @@ for (const path in blogModules) {
         id: String(fm.id),
         slug: String(fm.slug),
         title: String(fm.title),
-        image: fm.image ? String(fm.image) : '/images/blog/placeholder.jpg',
+        image: fm.image ? String(fm.image) : '/images/placeholder.jpg',
         published_date: fm.published_date ? String(fm.published_date) : ''
       });
     }
@@ -91,7 +99,13 @@ const featuredLabel = currentLang==='es' ? 'DESTACADOS' : 'FEATURED';
 
 ---
 
-  <main class="w-full flex flex-col items-center justify-center mt-0">
+<main class="w-full flex flex-col items-center justify-center mt-0">
+  <!-- Slider Section -->
+  <div class="w-full h-full object-cover object-center">
+        <Carousel slides={slides} />
+      </div>
+    </div>
+    </div>
     <!-- Slider Section con VideoCarousel -->
     <div class="relative w-full overflow-hidden">
       <VideoCarousel 
@@ -106,7 +120,17 @@ const featuredLabel = currentLang==='es' ? 'DESTACADOS' : 'FEATURED';
         class="w-full relative"
         style="background: linear-gradient(to bottom, #FAF0D5 0%, #FAF0D5 25%, white 25%, white 100%);"
       >
-        <div class="relative z-30">
+        <div class="relative z-30 pt-14 md:pt-30">
+          <div class="text-center mb-4 mt-24 md:mt-36 relative z-20" >
+            <h2 class="text-2xl md:text-4xl font-bold mb-3" style={`color: black`}>
+              {brandsAssets.home?.title}
+            </h2>
+            {brandsAssets.home?.subtitle && (
+              <h2 class="text-4xl md:text-7xl font-bold " style={`color: black`}>
+                {brandsAssets.home?.subtitle}
+              </h2>
+            )}
+          </div>
           <ProductsCarousel 
             products={products}
             color={'white'}
@@ -127,7 +151,7 @@ const featuredLabel = currentLang==='es' ? 'DESTACADOS' : 'FEATURED';
       </section>
     )}
 
-    <section class="z-30 ">
+    <section class="z-30">
       <CardVideo 
         cardVideo={cardVideo}
       />
@@ -164,23 +188,7 @@ const featuredLabel = currentLang==='es' ? 'DESTACADOS' : 'FEATURED';
         </svg>
       </div>
     </section>
-
     
-
-    <!-- Sección Gallery -->
-    <!-- <section id="gallery" class="bg-pink w-full py-12" transition:animate="slide">
-      <div class="container mx-auto px-4">
-        {Array.isArray(galleryAssets.images) && galleryAssets.images.length > 0 && (
-          <MasonryGallery 
-            items={galleryAssets.images}
-            columns={3}
-            title={galleryAssets.title}
-            className=""
-          />
-        )}
-      </div>
-    </section> -->
-
     <section class="w-full xl:h-[480px] bg-primaryCream z-30 -mt-12">
       <div class="relative z-30">
         <CardQuiz 
@@ -212,3 +220,4 @@ const featuredLabel = currentLang==='es' ? 'DESTACADOS' : 'FEATURED';
   </main>
 
   <QuizModal currentLang={currentLang} />
+  <VideoModal />

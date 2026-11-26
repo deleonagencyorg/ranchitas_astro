@@ -8,6 +8,8 @@ import ShareModal from '../../../components/common/ShareModal.astro';
 import ProductCarousel from '../../../components/recipes/ProductCarousel.astro';
 import RelatedRecipesCarousel from '../../../components/recipes/RelatedRecipesCarousel.astro';
 import SocialShare from '../../../components/common/SocialShare.astro';
+import VideoModal from '../../../components/common/VideoModal.astro';
+import { buildVideoModalOnclick, getRecipeVideoHost } from '../../../utils/video';
 
 interface RecipeItem {
   id: string;
@@ -22,6 +24,10 @@ interface RecipeItem {
   image?: string;
   tags?: string[];
   product?: string | string[];
+  video?: string;
+  video_host?: string;
+  host?: string;
+  date?: string;
 }
 
 const { currentLang, recipeId } = Astro.props;
@@ -40,9 +46,24 @@ for (const path in recipeModules) {
 // Find current recipe
 const recipe = allRecipes.find((item: RecipeItem) => item.id === recipeId);
 
-// Get related recipes (filter current and limit to 3)
+// Get related recipes (filter current, sort by date, limit to 6)
 const relatedRecipes = allRecipes
-  .filter((item: RecipeItem) => item.id !== recipeId);
+  .filter((item: RecipeItem) => item.id !== recipeId)
+  .sort((a, b) => {
+    const dateA = a.date;
+    const dateB = b.date;
+    
+    // Si ambos tienen fecha, ordenar descendente (más reciente primero)
+    if (dateA && dateB) {
+      return new Date(dateB).getTime() - new Date(dateA).getTime();
+    }
+    // Si solo A tiene fecha, va primero
+    if (dateA && !dateB) return -1;
+    // Si solo B tiene fecha, va primero
+    if (!dateA && dateB) return 1;
+    // Si ninguno tiene fecha, mantener orden original
+    return 0;
+  });
 
 if (!recipe) {
   throw new Error(`Recipe with id ${recipeId} not found`);
@@ -92,9 +113,10 @@ const productSlugs = Array.isArray(recipe.product)
     : [];
 
 const relatedRecipesTitle = currentLang === 'es' ? 'Recetas recomendadas' : 'Recommended recipes';
+const recipeVideoHost = getRecipeVideoHost(recipe);
 ---
 
-<div class="bg-primaryCream min-h-screen">
+<div class="bg-white min-h-screen">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
     <!-- Back button -->
     <div class="pt-8">
@@ -106,6 +128,13 @@ const relatedRecipesTitle = currentLang === 'es' ? 'Recetas recomendadas' : 'Rec
       <span class="font-medium">{currentLang === 'es' ? 'Volver a recetas' : 'Back to recipes'}</span>
     </a>
   </div>
+   {/* problematico svg */}
+    <div class="absolute bottom-0 top-[80px] right-0 pointer-events-none z-0 w-[30%] min-w-[200px]">
+      <svg viewBox="0 0 427 375" fill="none" xmlns="http://www.w3.org/2000/svg"
+        class="w-full">
+        <path d="M427 0L427 374.5C416.5 322 394 261 364 243C334 225 329 219.5 312.5 209.5C285.26 188.395 254 143 239 105.5C224 68 218.5 65 205 55.5C191.5 46 94.8911 48.0193 0 0L427 0Z" fill="#FAF0D5"/>
+      </svg>
+    </div>
 
     <!-- Main Content -->
     <section class="py-12">
@@ -114,14 +143,32 @@ const relatedRecipesTitle = currentLang === 'es' ? 'Recetas recomendadas' : 'Rec
       <!-- Left Column: Image -->
       <div class="flex flex-col gap-6">
         {recipe.image && (
-          <div class="relative rounded-[2.5rem] overflow-hidden w-full aspect-square max-w-[600px]">
+          <div class="relative rounded-[2.5rem] overflow-hidden w-full aspect-square max-w-none mx-auto lg:max-w-[600px]">
             <LazyImage
               src={recipe.image} 
               alt={recipe.title}
               class="w-full h-full object-cover"
-              onerror="this.onerror=null;this.src='/images/recipes/placeholder.jpg';"
+              onerror="this.onerror=null;this.src='/images/placeholder.jpg';"
               transition:name={`recipe-image-${recipe.id}`}
             />
+            
+            <!-- Icono de play si hay video -->
+            {recipe.video && (
+              <div class="absolute inset-0 flex items-center justify-center z-10 pointer-events-none">
+                <button 
+                  type="button"
+                  class="pointer-events-auto group/play cursor-pointer"
+                  onclick={buildVideoModalOnclick(recipe.video, recipeVideoHost)}
+                  aria-label="Ver video"
+                >
+                  <div class="w-24 h-24 rounded-full bg-black/40 flex items-center justify-center transition-all duration-300 group-hover/play:bg-black/60 group-hover/play:scale-110">
+                    <svg class="w-12 h-12 text-white ml-1" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M8 5v14l11-7z"/>
+                    </svg>
+                  </div>
+                </button>
+              </div>
+            )}
           </div>
         )}
 
@@ -244,7 +291,7 @@ const relatedRecipesTitle = currentLang === 'es' ? 'Recetas recomendadas' : 'Rec
         </div>
 
         <div id="procedureContent" class="hidden bg-[#F5EDD8] rounded-2xl p-8">
-          <ol class="space-y-4 text-gray-800 list-decimal list-inside">
+          <ol class="space-y-4 text-gray-800 list-decimal list-outside">
             {recipe.instructions.map((instruction: string, index: number) => (
               <li class="text-base leading-relaxed">
                 {instruction}
@@ -314,12 +361,15 @@ const relatedRecipesTitle = currentLang === 'es' ? 'Recetas recomendadas' : 'Rec
       if (!img.hasAttribute('onerror')) {
         img.addEventListener('error', function(this: HTMLImageElement) {
           this.onerror = null;
-          this.src = '/images/recipes/placeholder.jpg';
+          this.src = '/images/placeholder.jpg';
         });
       }
     });
   });
 </script>
+
+<!-- Video Modal -->
+<VideoModal />
 
 <!-- Share Modal instance -->
 <ShareModal

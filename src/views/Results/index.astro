@@ -15,7 +15,7 @@ const uniqueCategories = Object.keys(categories);
 
 <div class="bg-white py-12">
   
-  <div class="container mx-auto px-4">
+  <div class="container mx-auto px-4 sm:px-6 lg:px-12">
     <h1 class="text-4xl font-bold text-center mb-4">{t('page.title', { namespace: 'products' })}</h1>
     <p class="text-lg text-gray-600 text-center mb-10 max-w-3xl mx-auto">{t('page.description', { namespace: 'products' })}</p>
     
@@ -39,7 +39,7 @@ const uniqueCategories = Object.keys(categories);
           <div class="product-card bg-white rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-shadow duration-300" data-category={product.category} transition:animate="fade">
             <div class="relative h-48 overflow-hidden">
               <img 
-                src={product.image || '/images/products/placeholder.jpg'} 
+                src={product.image || '/images/placeholder.jpg'} 
                 alt={product.title} 
                 class="w-full h-full object-cover"
                 transition:name={`product-image-${product.id}`}

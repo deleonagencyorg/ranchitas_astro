@@ -20,6 +20,10 @@
       "title": "Productos Ranchitas | Nacho Excitante, Queso, Pizza y Más",
       "description": "Explora la variedad de sabores de Ranchitas: Nacho Excitante, Queso, Pizza, Guacamole, Chile Toreado y Naturales. ¡Encuentra tu CRONCH perfecto!"
     },
+    "promotions": {
+      "title": "Promociones Ranchitas | Participa y Gana",
+      "description": "Descubre nuestras promociones exclusivas y participa para ganar increíbles premios con Ranchitas"
+    },
     "brands": {
       "title": "Nuestras Marcas de Snacks",
       "description": "Descubre Ranchitas, Zambos, Ranchitas. Cada marca con sabores únicos y auténticos que conquistan Centroamérica."
@@ -71,25 +75,32 @@
     "slidermaskmobile": "https://snack.yummiespromociones.com/snacksyummies/bg-front-mobile_1_.webp",
     "slider": [
       {
-        "id": "slide2",
-        "desktop": "https://snack.yummiespromociones.com/zibas/banner.webp",
-        "mobile": "https://snack.yummiespromociones.com/zibas/banner-m.webp",
+        "id": "slide1",
+        "desktop": "https://snack.yummiespromociones.com/SnacksyummiesAssets/RANCHITAS_BANNER-HOME_02.webp",
+        "mobile": "https://snack.yummiespromociones.com/SnacksyummiesAssets/RANCHITAS_BANNER-MOBILE_02.webp",
         "alt": "Ranchitas",
         "title": "",
         "description": "",
         "link": "#"
       },
-   
       {
-        "id": "slide1",
-        "desktop": "https://snack.yummiespromociones.com/zibas/ZIBAS-360_TVC2.mp4",
-        "mobile": "https://snack.yummiespromociones.com/zibas/ZIBAS-360_TVC2.mp4",
+        "id": "slide2",
+        "desktop": "https://snack.yummiespromociones.com/SnacksyummiesAssets/RANCHITAS_BANNER-HOMEsn.webp",
+        "mobile": "https://snack.yummiespromociones.com/SnacksyummiesAssets/RANCHITAS_BANNER-MOBILEN.webp",
         "alt": "Ranchitas",
         "title": "",
         "description": "",
         "link": "#"
+      },
+      {
+        "id": "slide3",
+        "desktop": "https://snack.yummiespromociones.com/SnacksyummiesAssets/RANCHITAS-CALDOSAS_BANNERSp.webp",
+        "mobile": "https://snack.yummiespromociones.com/SnacksyummiesAssets/RANCHITAS-CALDOSAS_BANNERS-W2.webp",
+        "alt": "Ranchitas Caldosas",
+        "title": "",
+        "description": "",
+        "link": "#"
       }
-     
     ]
   },
   "menu_labels": {
@@ -108,11 +119,6 @@
       "href": "/es/recetas"
     },
     {
-      "id": "news",
-      "text": "Noticias",
-      "href": "/es/blog"
-    },
-    {
       "id": "contact",
       "text": "Contáctanos",
       "href": "/es/contacto"
@@ -128,7 +134,7 @@
   "home": {
     "meta": {
       "title": " Ranchitas - Disfruta tus Ranchitas en todo momento",
-      "description": "Conoce todas las formas de Cronchear tu mundo con recetas y contenidos con sabores explosivos. Entra y enciendo el fuego del Cronch!"
+      "description": "Conoce todas las formas de Cronchear tu mundo con recetas y contenidos con sabores explosivos. Entra y enciende el fuego del Cronch!"
     },
     "newsletter":{
       "placeholder":"tucorreo@email.com",
@@ -155,7 +161,6 @@
       ]
     },
     "text_home": {
-      "since": "Desde 2000",
       "title": "EL CRUNCH",
       "subtitle": "MÁS HONESTO",
       "description": "Ranchitas es el snack que nunca falla: crujiente, sabroso y perfecto para cualquier ocasión.",
@@ -167,15 +172,16 @@
   "footer": {
     "main_text": "El sabor que ",
     "main_text2": "conquista",
-    "description": "Conoce todas las formas de Cronchear tu mundo con recetas y contenidos con sabores explosivos. Entra y enciendo el fuego del Cronch!",
+    "description": "Conoce todas las formas de Cronchear tu mundo con recetas y contenidos con sabores explosivos. Entra y enciende el fuego del Cronch!",
     "choose": "Elige",
     "follow_us": "REDES",
     "contact_us": "Contáctanos",
     "ranchitas": "Ranchitas",
     "help": "Ayuda",
+    "contact": "Contacto",
     "instagram_text": "Instagram",
     "facebook_text": "Facebook",
-    "tiktok_text": "Tiktok",
+    "tiktok_text": "TikTok",
     "email": "ayudacliente@zibas.com",
     "copyright": "Copyright 2025. Ranchitas. Todos los derechos reservados.",
     "privacy_policy_text": "Política de Privacidad",
@@ -209,9 +215,9 @@
     "badge" : "Nuestra Historia",
     "title" : "¿Quiénes",
     "titleHighlight" : "Somos?",
-    "description1" : "Conoce todas las formas de Cronchear tu mundo con recetas y contenidos con sabores explosivos. Entra y enciendo el fuego del Cronch!",
+    "description1" : "Conoce todas las formas de Cronchear tu mundo con recetas y contenidos con sabores explosivos. Entra y enciende el fuego del Cronch!",
     "description2" : "",
-    "videoSrc" : "https://snack.yummiespromociones.com/SnacksyummiesAssets/Ranchitas_loop.mp4",
+    "videoSrc" : "https://snack.yummiespromociones.com/SnacksyummiesAssets/ranch.webm",
     "backgroundColor" : "#B91C1C"
   },
   "cardQuiz": {
@@ -220,7 +226,7 @@
     "titleHighlight" : "eres?",
     "description1" : "Cronchea con actitud y deja que el sabor diga quién eres. ¿Listo para el reto? Descubre tu esencia Ranchitas en cada mordida.",
     "titleButton": "Hacer Quiz",
-    "imageSrc" : "https://snack.yummiespromociones.com/SnacksyummiesAssets/Ranchitas_loop.mp4",
+    "imageSrc" : "https://snack.yummiespromociones.com/SnacksyummiesAssets/3_nacho_exitante_online.webm",
     "backgroundColor": "#0041CD"
   }
 }

@@ -20,6 +20,10 @@
       "title": "Ranchitas Products | Nacho Excitante, Cheese, Pizza & More",
       "description": "Explore the variety of Ranchitas flavors: Nacho Excitante, Cheese, Pizza, Guacamole, Chile Toreado, and Natural. Find your perfect CRONCH!"
     },
+    "promotions": {
+      "title": "Ranchitas Promotions | Participate and Win",
+      "description": "Discover our exclusive promotions and participate to win amazing prizes with Ranchitas"
+    },
     "brands": {
       "title": "Our Snack Brands",
       "description": "Discover Ranchitas, Zambos, Ranchitas. Each brand with unique and authentic flavors that conquer Central America."
@@ -67,24 +71,32 @@
     "slidermaskmobile": "https://snack.yummiespromociones.com/snacksyummies/bg-front-mobile_1_.webp",
     "slider": [
       {
-        "id": "slide2",
-        "desktop": "https://snack.yummiespromociones.com/zibas/banner.webp",
-        "mobile": "https://snack.yummiespromociones.com/zibas/banner-m.webp",
+        "id": "slide1",
+        "desktop": "https://snack.yummiespromociones.com/SnacksyummiesAssets/RANCHITAS_BANNER-HOME_02.webp",
+        "mobile": "https://snack.yummiespromociones.com/SnacksyummiesAssets/RANCHITAS_BANNER-MOBILE_02.webp",
         "alt": "Ranchitas",
         "title": "",
         "description": "",
         "link": "#"
       },
       {
-        "id": "slide1",
-        "desktop": "https://snack.yummiespromociones.com/zibas/ZIBAS-360_TVC2.mp4",
-        "mobile": "https://snack.yummiespromociones.com/zibas/ZIBAS-360_TVC2.mp4",
+        "id": "slide2",
+        "desktop": "https://snack.yummiespromociones.com/SnacksyummiesAssets/RANCHITAS_BANNER-HOMEsn.webp",
+        "mobile": "https://snack.yummiespromociones.com/SnacksyummiesAssets/RANCHITAS_BANNER-MOBILEN.webp",
         "alt": "Ranchitas",
         "title": "",
         "description": "",
         "link": "#"
+      },
+      {
+        "id": "slide3",
+        "desktop": "https://snack.yummiespromociones.com/SnacksyummiesAssets/RANCHITAS-CALDOSAS_BANNERSp.webp",
+        "mobile": "https://snack.yummiespromociones.com/SnacksyummiesAssets/RANCHITAS-CALDOSAS_BANNERS-W2.webp",
+        "alt": "Ranchitas caldosas",
+        "title": "",
+        "description": "",
+        "link": "#"
       }
-     
     ]
   },
   "menu_labels": {
@@ -101,11 +113,6 @@
       "id": "recipes",
       "text": "Recipes",
       "href": "/en/recipes"
-    },
-    {
-      "id": "news",
-      "text": "News",
-      "href": "/en/blog"
     },
     {
       "id": "contact",
@@ -150,7 +157,6 @@
       ]
     },
     "text_home": {
-      "since": "Since 2000",
       "title": "THE CRUNCH",
       "subtitle": "YOU CAN TRUST",
       "description": "Ranchitas is the snack that never fails: crispy, tasty, and perfect for any occasion.",
@@ -168,9 +174,10 @@
     "contact_us": "Contact Us",
     "ranchitas": "Ranchitas",
     "help": "Help",
+    "contact": "Contact",
     "instagram_text": "Instagram",
     "facebook_text": "Facebook",
-    "tiktok_text": "Tiktok",
+    "tiktok_text": "TikTok",
     "email": "customerhelp@zibas.com",
     "copyright": "Copyright 2025. Ranchitas. All rights reserved.",
     "privacy_policy_text": "Privacy Policy",
@@ -206,7 +213,7 @@
     "titleHighlight": "We Are?",
     "description1": "Discover all the ways to crunch your world with recipes and content with explosive flavors. Come in and ignite the crunch fire!",
     "description2": "",
-    "videoSrc" : "https://snack.yummiespromociones.com/SnacksyummiesAssets/Ranchitas_loop.mp4",
+    "videoSrc" : "https://snack.yummiespromociones.com/SnacksyummiesAssets/ranch.webm",
     "backgroundColor": "#B91C1C"
   },
   "cardQuiz": {
@@ -215,7 +222,7 @@
     "titleHighlight" : "are you?",
     "description1" : "Crunch with attitude and let the flavor say who you are. Ready for the challenge? Discover your Ranchitas essence in every bite.",
     "titleButton": "Take Quiz",
-    "imageSrc" : "https://snack.yummiespromociones.com/SnacksyummiesAssets/Ranchitas_loop.mp4",
+    "imageSrc" : "https://snack.yummiespromociones.com/SnacksyummiesAssets/3_nacho_exitante_online.webm",
     "backgroundColor": "#0041CD"
   }
 }

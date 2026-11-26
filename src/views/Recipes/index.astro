@@ -5,6 +5,8 @@ import './styles.css';
 import RecipeCardLarge from '../../components/recipes/RecipeCardLarge.astro';
 import RecipeCardSmall from '../../components/recipes/RecipeCardSmall.astro';
 import RecipeCard from '../../components/recipes/RecipeCard.astro';
+import VideoModal from '../../components/common/VideoModal.astro';
+import { getRecipeVideoHost } from '../../utils/video';
 
 interface Recipe {
   id: string;
@@ -15,6 +17,11 @@ interface Recipe {
   category?: string;
   product?: string | string[];
   difficulty?: string;
+  video?: string;
+  video_host?: string;
+  host?: string;
+  date?: string;
+  previewImage?: string
 }
 
 const currentLang = getLocale();
@@ -31,6 +38,23 @@ for (const path in recipeModules) {
     allRecipes.push(module.default);
   }
 }
+
+// Ordenar recetas: primero las más recientes (con fecha), al final las sin fecha
+allRecipes.sort((a, b) => {
+  const dateA = a.date;
+  const dateB = b.date;
+  
+  // Si ambos tienen fecha, ordenar descendente (más reciente primero)
+  if (dateA && dateB) {
+    return new Date(dateB).getTime() - new Date(dateA).getTime();
+  }
+  // Si solo A tiene fecha, va primero
+  if (dateA && !dateB) return -1;
+  // Si solo B tiene fecha, va primero
+  if (!dateA && dateB) return 1;
+  // Si ninguno tiene fecha, mantener orden original
+  return 0;
+});
 
 // Shared translations
 const noRecipesText = currentLang === 'es' 
@@ -76,7 +100,12 @@ function normalizeType(r: Recipe): string {
     'brunch': 'brunch', 
     'lunch': 'lunch',
     'dinner': 'dinner',
-    'snack': 'snack'
+    'snack': 'snack',
+    'desayuno': 'breakfast',
+    'almuerzo': 'lunch',
+    'todos': 'todos',
+    'cena': 'dinner',
+    'merienda': 'snack'
   };
   
   return categoryMap[rawCategory] || 'other';
@@ -110,8 +139,39 @@ const gridRecipes = allRecipes.slice(4);
 ---
 
 <div class="overflow-hidden bg-primaryCream">
-  
-  <div class="container ml-4 sm:ml-6 md:ml-[40px] mt-6 sm:mt-8 md:mt-[40px] mr-4 sm:mr-6 md:mr-[40px] mb-12 sm:mb-16 md:mb-20">
+
+  <style>
+    .rs-hide-while-filtering { display: none !important; }
+  </style>
+  <script>
+    (function(){
+      try {
+        var raw = null;
+        try { raw = sessionStorage.getItem('recipeFilters'); } catch(e) { raw = null; }
+        var parsed = null;
+        try { parsed = raw ? JSON.parse(raw) : null; } catch(e) { parsed = null; }
+
+        var hasFilters = false;
+        if (parsed && (parsed.type || parsed.product)) {
+          var t = parsed.type || 'all';
+          var p = parsed.product || 'all';
+          if (t !== 'all' || p !== 'all') hasFilters = true;
+        }
+
+        if (hasFilters) {
+          // esconder grid de recetas 
+          try {
+            var css = '#recipesGrid { display: none !important; }';
+            var s = document.createElement('style');
+            s.textContent = css;
+            (document.head || document.documentElement).appendChild(s);
+          } catch(e) {}
+        }
+      } catch (e) { /* silent */ }
+    })();
+  </script>
+
+  <div class="container mx-auto px-4 sm:px-6 lg:px-12 mt-6 sm:mt-8 md:mt-[40px] mb-12 sm:mb-16 md:mb-20">
 
     <!-- Header -->
     <div class="mb-3 sm:mb-4">
@@ -135,8 +195,7 @@ const gridRecipes = allRecipes.slice(4);
       <div class="relative">
         <select 
           id="typeFilter" 
-          class="appearance-none bg-white rounded-full w-full px-4 sm:px-6 py-2 sm:py-3 pr-10 text-sm sm:text-base font-medium border-0 shadow-sm cursor-pointer hover:shadow-md transition-shadow focus:outline-none focus:ring-2 focus:ring-orange"
-        >
+          class="appearance-none bg-white rounded-full w-full px-4 sm:px-9 py-2 sm:py-3 pr-10 text-sm sm:text-base font-medium border-0 shadow-sm cursor-pointer hover:shadow-md transition-shadow focus:outline-none focus:ring-2 focus:ring-orange">
           <option value="all">{filterLabels.typeLabel}: {filterLabels.all}</option>
           {uniqueCategories.includes('breakfast') && <option value="breakfast">{filterLabels.typeLabel}: {filterLabels.breakfast}</option>}
           {uniqueCategories.includes('brunch') && <option value="brunch">{filterLabels.typeLabel}: {filterLabels.brunch}</option>}
@@ -173,7 +232,7 @@ const gridRecipes = allRecipes.slice(4);
       
     </div>
 
-    <h2 id="featuredTitle" class="text-[28px] sm:text-[36px] md:text-[42px] font-bold mb-6 sm:mb-8">
+    <h2 id="featuredTitle" class="rs-prehide text-[28px] sm:text-[36px] md:text-[42px] font-bold mb-6 sm:mb-8">
       {currentLang==='es' ? 'Las más populares del momento' : 'The most popular ones right now'}
     </h2>
 
@@ -181,7 +240,7 @@ const gridRecipes = allRecipes.slice(4);
       <p class="text-center text-gray-500">{noRecipesText}</p>
     ) : (
       <>
-        <div id="featuredSection" class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 mb-12 sm:mb-16">
+        <div id="featuredSection" class="rs-prehide grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 mb-12 sm:mb-16">
           {featuredRecipe && (
             <div 
               class="lg:col-span-8 recipe-card" 
@@ -190,18 +249,21 @@ const gridRecipes = allRecipes.slice(4);
               data-title={featuredRecipe.title.toLowerCase()}
             >
               <RecipeCardLarge
-                image={featuredRecipe.image || '/images/recipes/placeholder.jpg'}
+                image={featuredRecipe.image || '/images/placeholder.jpg'}
+                previewImage={featuredRecipe['preview-image']}
                 title={featuredRecipe.title}
                 time={`${featuredRecipe.preparation_time} min`}
                 id={featuredRecipe.id}
                 difficulty={featuredRecipe.difficulty || (currentLang === 'es' ? 'Fácil' : 'Easy')}
                 product={Array.isArray(featuredRecipe.product) ? featuredRecipe.product[0] : featuredRecipe.product}
                 category={normalizeType(featuredRecipe)}
+                video={featuredRecipe.video}
+                videoHost={getRecipeVideoHost(featuredRecipe)}
               />
             </div>
           )}
           
-          <div class="lg:col-span-4 flex flex-col gap-4 justify-between">
+          <div class="lg:col-span-4 flex flex-col gap-4">
             {sidebarRecipes.map((recipe: Recipe) => (
               <div 
                 class="recipe-card" 
@@ -210,11 +272,14 @@ const gridRecipes = allRecipes.slice(4);
                 data-title={recipe.title.toLowerCase()}
               >
                 <RecipeCardSmall
-                  image={recipe.image || '/images/recipes/placeholder.jpg'}
+                  image={recipe.image || '/images/placeholder.jpg'}
+                  previewImage={recipe['preview-image']}
                   title={recipe.title}
                   id={recipe.id}
                   product={Array.isArray(recipe.product) ? recipe.product[0] : recipe.product}
                   category={normalizeType(recipe)}
+                  video={recipe.video}
+                  videoHost={getRecipeVideoHost(recipe)}
                 />
               </div>
             ))}
@@ -233,32 +298,26 @@ const gridRecipes = allRecipes.slice(4);
   ) : (
     <div id="recipesGrid" class="w-full mx-auto grid grid-cols-1 sm:grid-cols-2 gap-6 md:gap-10 mt-12">
       {allRecipes.map((recipe: Recipe) => (
-        <div class="recipe-card recipe-grid-card h-full" 
+        <div class="recipe-card recipe-grid-card h-full rounded-[2.5rem] min-h-[320px]" 
              data-type={normalizeType(recipe)}
              data-products={(Array.isArray(recipe.product) ? recipe.product : (recipe.product ? [recipe.product] : [])).join(',')}
              data-title={recipe.title.toLowerCase()}>
           <RecipeCard
-            image={recipe.image || '/images/recipes/placeholder.jpg'}
+            image={recipe.image || '/images/placeholder.jpg'}
+            previewImage={recipe['preview-image']}
             title={recipe.title}
             time={`${recipe.preparation_time}MIN`}
             id={recipe.id}
             textColor="text-white"
             iconColor="text-white"
             product={Array.isArray(recipe.product) ? recipe.product[0] : recipe.product}
+            video={recipe.video}
+            videoHost={getRecipeVideoHost(recipe)}
           />
         </div>
       ))}
     </div>
 
-    <div class="flex justify-center mt-10">
-      <button
-        id="recipesLoadMore"
-        type="button"
-        class="bg-orange hover:bg-orange/90 text-white font-bold py-3 px-10 rounded-full transition-all duration-200 text-lg"
-      >
-        {loadMoreText}
-      </button>
-    </div>
     <!-- No results message for filters -->
     <div id="noResultsGrid" class="hidden mt-6 items-center justify-center h-48 md:h-64">
       <span class="text-[#D61F2C] text-lg md:text-xl font-semibold">{noFilterResultsText}</span>
@@ -270,225 +329,170 @@ const gridRecipes = allRecipes.slice(4);
   
 </div>
 
-<!-- Serialized product map for client-side consumption -->
 <script type="application/json" id="product-map">{JSON.stringify(productMap)}</script>
 
 <script is:inline>
-  // REINGENIERÍA DEL SISTEMA DE FILTRADO CON ANIMACIONES FLUIDAS Y PERSISTENCIA
-  (function() {
+  (function () {
     'use strict';
-    
-    const STORAGE_KEY = 'recipeFilters';
-    
+
+    const STORAGE_KEY  = 'recipeFilters';
+    const INITIAL_SHOW = 9999;
+    const STEP_SHOW    = 9999;
+
     // Parse product map
     let PRODUCT_MAP = {};
     try {
-      const mapEl = document.getElementById('product-map');
-      if (mapEl && mapEl.textContent) {
-        PRODUCT_MAP = JSON.parse(mapEl.textContent);
-      }
-    } catch(e) {
-      console.error('Error parsing product map:', e);
+      const el = document.getElementById('product-map');
+      if (el?.textContent) PRODUCT_MAP = JSON.parse(el.textContent);
+    } catch (e) { console.error('Error parsing product map:', e); }
+
+    /* ── SessionStorage ──────────────────────────────────────────────────── */
+    function saveFilters(type, product) {
+      try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ type, product })); }
+      catch (_) {}
     }
 
-    // Guardar filtros en sessionStorage
-    function saveFilters(typeValue, productValue) {
-      try {
-        sessionStorage.setItem(STORAGE_KEY, JSON.stringify({
-          type: typeValue,
-          product: productValue
-        }));
-      } catch(e) {
-        console.error('Error saving filters:', e);
-      }
-    }
-
-    // Cargar filtros desde sessionStorage
     function loadFilters() {
       try {
-        const saved = sessionStorage.getItem(STORAGE_KEY);
-        if (saved) {
-          return JSON.parse(saved);
-        }
-      } catch(e) {
-        console.error('Error loading filters:', e);
-      }
-      return null;
+        const raw = sessionStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (_) { return null; }
     }
 
-    // Restaurar valores de los filtros
-    function restoreFilters() {
-      const saved = loadFilters();
-      if (saved) {
-        const typeFilter = document.getElementById('typeFilter');
-        const productFilter = document.getElementById('productFilter');
-        
-        if (typeFilter && saved.type) {
-          typeFilter.value = saved.type;
-        }
-        if (productFilter && saved.product) {
-          productFilter.value = saved.product;
-        }
-        
-        // Aplicar filtros si hay valores guardados
-        if (saved.type !== 'all' || saved.product !== 'all') {
-          setTimeout(() => applyFilters(), 100);
-        }
-      }
+    function getEl(id) { return document.getElementById(id); }
+
+    // Solo tarjetas del grid
+    function getGridCards() { return Array.from(document.querySelectorAll('.recipe-grid-card')); }
+
+    // grid-cards que coinciden con los filtros activos
+    function getMatchingGridCards(typeVal, productVal) {
+      return getGridCards().filter(card => {
+        const matchType    = typeVal    === 'all' || card.getAttribute('data-type') === typeVal;
+        const cardProducts = (card.getAttribute('data-products') || '').split(',').filter(Boolean);
+        const matchProduct = productVal === 'all' || cardProducts.includes(productVal);
+        return matchType && matchProduct;
+      });
+    }
+
+    // Ocultar todas las grid-cards!!
+    function hideAllGridCards() {
+      getGridCards().forEach(c => { c.style.display = 'none'; });
+    }
+
+    // Aplica paginación al conjunto de tarjetas visibles del grid
+    function applyLoadMore(reset) {
+
+      const typeFilter    = getEl('typeFilter');
+      const productFilter = getEl('productFilter');
+      const typeVal    = typeFilter    ? (typeFilter.value    || 'all') : 'all';
+      const productVal = productFilter ? (productFilter.value || 'all') : 'all';
+
+      const matching = getMatchingGridCards(typeVal, productVal);
+      getGridCards().forEach(c => { c.style.display = 'none'; });
+
+      // Mostrar solo las matching 
+      matching.forEach(card => {
+          card.style.display = '';
+          card.classList.remove('hidden');
+      });
     }
 
     function applyFilters() {
-      // Get filter elements
-      const typeFilter = document.getElementById('typeFilter');
-      const productFilter = document.getElementById('productFilter');
-      const productInfo = document.getElementById('productInfo');
-      const featuredTitle = document.getElementById('featuredTitle');
-      const featuredSection = document.getElementById('featuredSection');
-      const recipesGrid = document.getElementById('recipesGrid');
-      const noResults = document.getElementById('noResults');
-      const noResultsGrid = document.getElementById('noResultsGrid');
-      
-      if (!typeFilter || !productFilter) {
-        console.warn('Filters not found, retrying...');
-        return;
-      }
+      const typeFilter    = getEl('typeFilter');
+      const productFilter = getEl('productFilter');
+      if (!typeFilter || !productFilter) return;
 
-      // Get current filter values
-      const typeValue = typeFilter.value || 'all';
-      const productValue = productFilter.value || 'all';
+      const typeVal    = typeFilter.value    || 'all';
+      const productVal = productFilter.value || 'all';
 
-      // Guardar filtros en sessionStorage
-      saveFilters(typeValue, productValue);
+      saveFilters(typeVal, productVal);
 
-      // Detectar si hay filtros activos
-      const hasActiveFilters = typeValue !== 'all' || productValue !== 'all';
+      const hasFilters = typeVal !== 'all' || productVal !== 'all';
 
-      // Get all recipe cards
-      const recipeCards = document.querySelectorAll('.recipe-card');
-      const visibleCards = [];
-      const hiddenCards = [];
+      // Sección destacados
+      const featuredTitle   = getEl('featuredTitle');
+      const featuredSection = getEl('featuredSection');
 
-      // Apply filters to each card
-      recipeCards.forEach(function(card) {
-        const cardType = card.getAttribute('data-type') || '';
-        const cardProductsStr = card.getAttribute('data-products') || '';
-        const cardProducts = cardProductsStr.split(',').filter(function(p) { return p.trim() !== ''; });
-
-        // Check if card matches filters
-        const matchesType = typeValue === 'all' || cardType === typeValue;
-        const matchesProduct = productValue === 'all' || cardProducts.indexOf(productValue) !== -1;
-        const isVisible = matchesType && matchesProduct;
-
-        if (isVisible) {
-          visibleCards.push(card);
-        } else {
-          hiddenCards.push(card);
-        }
-      });
-
-      // Aplicar animaciones fluidas usando la función global
-      if (typeof window.animateRecipeFilters === 'function') {
-        window.animateRecipeFilters(visibleCards, hiddenCards);
-      } else {
-        // Fallback sin animaciones
-        visibleCards.forEach(card => {
-          card.style.display = '';
-          card.classList.add('visible');
-        });
-        hiddenCards.forEach(card => {
-          card.style.display = 'none';
-        });
-      }
-
-      // Show/hide sections based on filters and results
-      const hasResults = visibleCards.length > 0;
-      
-      // Si hay filtros activos, ocultar la sección "Las más populares" y su título con transición
       if (featuredTitle) {
-        if (hasActiveFilters) {
-          featuredTitle.style.opacity = '0';
+        if (hasFilters) {
+          featuredTitle.style.opacity   = '0';
           featuredTitle.style.transform = 'translateY(-10px)';
-          setTimeout(() => {
-            featuredTitle.style.display = 'none';
-          }, 300);
+          featuredTitle.style.display   = 'none';
         } else {
           featuredTitle.style.display = '';
           requestAnimationFrame(() => {
-            featuredTitle.style.opacity = '1';
+            featuredTitle.style.opacity   = '1';
             featuredTitle.style.transform = 'translateY(0)';
           });
         }
       }
-      
+
       if (featuredSection) {
-        if (hasActiveFilters) {
+        if (hasFilters) {
           featuredSection.classList.add('section-hide');
-          setTimeout(() => {
-            featuredSection.style.display = 'none';
-          }, 400);
+          featuredSection.style.display = 'none';
         } else {
           featuredSection.style.display = '';
-          requestAnimationFrame(() => {
-            featuredSection.classList.remove('section-hide');
-          });
+          requestAnimationFrame(() => featuredSection.classList.remove('section-hide'));
         }
       }
-      
-      // El grid con transición suave
+
+      // el grid filtra solo recipe-grid-card por data-type y data-products
+      const matching    = getMatchingGridCards(typeVal, productVal);
+      const hasResults  = matching.length > 0;
+      const recipesGrid = getEl('recipesGrid');
+
       if (recipesGrid) {
         if (hasResults) {
           recipesGrid.style.display = '';
-          requestAnimationFrame(() => {
-            recipesGrid.classList.remove('section-hide');
-          });
+          requestAnimationFrame(() => recipesGrid.classList.remove('section-hide'));
         } else {
           recipesGrid.classList.add('section-hide');
-          setTimeout(() => {
-            recipesGrid.style.display = 'none';
-          }, 400);
+          setTimeout(() => { recipesGrid.style.display = 'none'; }, 400);
         }
       }
-      
-      // Handle no results messages con animaciones
+
+      //Mensajes sin resultados
+      const noResults     = getEl('noResults');
+      const noResultsGrid = getEl('noResultsGrid');
+
       if (noResults) {
-        if (!hasActiveFilters && !hasResults) {
+        if (!hasFilters && !hasResults) {
           noResults.classList.remove('hidden');
           noResults.classList.add('flex', 'show');
         } else {
           noResults.classList.remove('show');
-          setTimeout(() => {
-            noResults.classList.add('hidden');
-            noResults.classList.remove('flex');
-          }, 300);
+          setTimeout(() => { noResults.classList.add('hidden'); noResults.classList.remove('flex'); }, 300);
         }
       }
-      
+
       if (noResultsGrid) {
         if (!hasResults) {
           noResultsGrid.classList.remove('hidden');
           noResultsGrid.classList.add('flex', 'show');
         } else {
           noResultsGrid.classList.remove('show');
-          setTimeout(() => {
-            noResultsGrid.classList.add('hidden');
-            noResultsGrid.classList.remove('flex');
-          }, 300);
+          setTimeout(() => { noResultsGrid.classList.add('hidden'); noResultsGrid.classList.remove('flex'); }, 300);
         }
       }
 
-      // Update product info panel con transición
+      // Product info 
+      const productInfo = getEl('productInfo');
       if (productInfo) {
-        const selected = productValue !== 'all' ? PRODUCT_MAP[productValue] : null;
+        const selected = productVal !== 'all' ? PRODUCT_MAP[productVal] : null;
         if (selected) {
-          const title = selected.name || productValue;
           const desc = selected.description || '';
-          productInfo.innerHTML = '<div class="flex flex-col gap-1"><div class="text-base font-semibold text-gray-900">' + title + '</div>' + (desc ? '<div class="text-sm text-gray-600">' + desc + '</div>' : '') + '</div>';
+          productInfo.innerHTML =
+            `<div class="flex flex-col gap-1">
+               <div class="text-base font-semibold text-gray-900">${selected.name || productVal}</div>
+               ${desc ? `<div class="text-sm text-gray-600">${desc}</div>` : ''}
+             </div>`;
           productInfo.style.opacity = '0';
           productInfo.classList.remove('hidden');
           productInfo.classList.add('flex');
           requestAnimationFrame(() => {
             productInfo.style.transition = 'opacity 0.3s ease';
-            productInfo.style.opacity = '1';
+            productInfo.style.opacity    = '1';
           });
         } else {
           productInfo.style.opacity = '0';
@@ -499,117 +503,80 @@ const gridRecipes = allRecipes.slice(4);
           }, 300);
         }
       }
+
+      // Resetear paginación y revelar primera página del grid filtrado
+      setTimeout(() => applyLoadMore(true), 60);
     }
 
-    // Attach event listeners
-    function attachListeners() {
-      const typeFilter = document.getElementById('typeFilter');
-      const productFilter = document.getElementById('productFilter');
-      
-      if (typeFilter && productFilter) {
-        // Remover listeners previos para evitar duplicados
-        typeFilter.removeEventListener('change', applyFilters);
-        productFilter.removeEventListener('change', applyFilters);
-        
-        // Agregar nuevos listeners
-        typeFilter.addEventListener('change', applyFilters);
-        productFilter.addEventListener('change', applyFilters);
+    function restoreFilters() {
+      const saved = loadFilters();
+      if (!saved) return;
+
+      const typeFilter    = getEl('typeFilter');
+      const productFilter = getEl('productFilter');
+
+      if (typeFilter    && saved.type)    typeFilter.value    = saved.type;
+      if (productFilter && saved.product) productFilter.value = saved.product;
+
+      if (saved.type !== 'all' || saved.product !== 'all') {
+        setTimeout(applyFilters, 50);
       }
     }
 
-    // Initialize
+    function attachListeners() {
+      const typeFilter    = getEl('typeFilter');
+      const productFilter = getEl('productFilter');
+      const loadMoreBtn   = getEl('recipesLoadMore');
+
+      if (typeFilter) {
+        typeFilter.removeEventListener('change', applyFilters);
+        typeFilter.addEventListener('change', applyFilters);
+      }
+
+      if (productFilter) {
+        productFilter.removeEventListener('change', applyFilters);
+        productFilter.addEventListener('change', applyFilters);
+      }
+
+      if (loadMoreBtn) {
+        // Clonar limpia listeners previos de navegaciones Astro
+        const fresh = loadMoreBtn.cloneNode(true);
+        loadMoreBtn.parentNode?.replaceChild(fresh, loadMoreBtn);
+
+        fresh.addEventListener('click', e => {
+          e.preventDefault();
+          const btn        = getEl('recipesLoadMore');
+          const typeFilter    = getEl('typeFilter');
+          const productFilter = getEl('productFilter');
+          const typeVal    = typeFilter    ? (typeFilter.value    || 'all') : 'all';
+          const productVal = productFilter ? (productFilter.value || 'all') : 'all';
+          const matching   = getMatchingGridCards(typeVal, productVal);
+          const current    = Number(btn?.getAttribute('data-shown') || String(INITIAL_SHOW));
+          const next       = Math.min(current + STEP_SHOW, matching.length);
+          btn?.setAttribute('data-shown', String(next));
+          applyLoadMore(false);
+        });
+      }
+    }
+
     function init() {
       attachListeners();
-      // Restaurar filtros guardados
+      applyLoadMore(true);
       restoreFilters();
     }
 
-    // Try to run immediately
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', init);
     } else {
       init();
     }
-    
-    // Re-inicializar después de navegaciones de Astro
+
     document.addEventListener('astro:page-load', init);
-  })();
-</script>
 
-<script is:inline>
-  (function() {
-    'use strict';
+    window.addEventListener('pageshow', e => {
+      if (e.persisted) setTimeout(restoreFilters, 100);
+    });
 
-    const INITIAL = 6;
-    const STEP = 6;
-
-    function getGridCards() {
-      return Array.from(document.querySelectorAll('.recipe-grid-card'));
-    }
-
-    function getVisibleGridCards(cards) {
-      return cards.filter((el) => {
-        if (!(el instanceof HTMLElement)) return false;
-        return el.style.display !== 'none';
-      });
-    }
-
-    function applyLoadMore(reset) {
-      const button = document.getElementById('recipesLoadMore');
-      const cards = getGridCards();
-      if (!button || cards.length === 0) return;
-
-      const visibleCards = getVisibleGridCards(cards);
-
-      let shown = Number(button.getAttribute('data-shown') || '0');
-      if (reset || shown === 0) shown = Math.min(INITIAL, visibleCards.length);
-
-      visibleCards.forEach((card, idx) => {
-        if (!(card instanceof HTMLElement)) return;
-        if (idx < shown) {
-          card.classList.remove('hidden');
-        } else {
-          card.classList.add('hidden');
-        }
-      });
-
-      button.setAttribute('data-shown', String(shown));
-
-      if (visibleCards.length <= shown) {
-        button.classList.add('hidden');
-      } else {
-        button.classList.remove('hidden');
-      }
-    }
-
-    function initRecipesLoadMore() {
-      const button = document.getElementById('recipesLoadMore');
-      if (!button) return;
-
-      applyLoadMore(true);
-
-      button.addEventListener('click', (e) => {
-        e.preventDefault();
-        const cards = getVisibleGridCards(getGridCards());
-        const current = Number(button.getAttribute('data-shown') || String(INITIAL));
-        const next = Math.min(current + STEP, cards.length);
-        button.setAttribute('data-shown', String(next));
-        applyLoadMore(false);
-      });
-
-      const typeFilter = document.getElementById('typeFilter');
-      const productFilter = document.getElementById('productFilter');
-      const onFilterChange = () => setTimeout(() => applyLoadMore(true), 0);
-      if (typeFilter) typeFilter.addEventListener('change', onFilterChange);
-      if (productFilter) productFilter.addEventListener('change', onFilterChange);
-    }
-
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', initRecipesLoadMore);
-    } else {
-      initRecipesLoadMore();
-    }
-    document.addEventListener('astro:page-load', initRecipesLoadMore);
   })();
 </script>
 
@@ -638,3 +605,6 @@ const gridRecipes = allRecipes.slice(4);
     transition: opacity 0.3s ease;
   }
 </style>
+
+<!-- Video Modal para las cards de recetas -->
+<VideoModal />

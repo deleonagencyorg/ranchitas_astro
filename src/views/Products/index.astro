@@ -4,14 +4,16 @@ import { t } from '../../i18n/i18n';
 import type { Locale } from '../../i18n/i18n';
 import { getLocale } from '../../i18n/i18n';
 import './styles.css';
+import { getNewBadge } from '../../i18n/badges';
 
 const currentLang = getLocale();
 const products = t('items', { namespace: 'products', locale: currentLang }) || [];
+const newBadge = getNewBadge(currentLang);
 ---
 
-<div class="bg-white py-8 sm:py-12">
+<div class="bg-primaryCream py-8 sm:py-12 overflow-visible">
   
-  <div class="container mx-auto px-3 sm:px-4">
+  <div class="container mx-auto px-4 sm:px-6 lg:px-12">
     {products.length === 0 ? (
       <p class="text-center text-gray-500">No hay productos para mostrar.</p>
     ) : (
@@ -24,13 +26,23 @@ const products = t('items', { namespace: 'products', locale: currentLang }) || [
             data-product-id={product.id}
           >
             <div class="w-full flex justify-center items-center flex-1 mb-3 sm:mb-4 md:mb-6 product-image-wrapper">
-              <img
-                src={product.image || '/images/products/placeholder.jpg'}
+              <div class="relative w-full">
+                <img
+                src={product.image || '/images/placeholder.jpg'}
                 alt={product.name}
                 class="w-full max-w-[408px] h-[120px] sm:h-[180px] md:h-[210px] lg:h-[235px] object-contain"
                 transition:name={`product-image-${product.id}`}
                 loading="lazy"
               />
+              {product && product.is_new && (
+                <img 
+                  src={newBadge.src} 
+                  alt={newBadge.alt} 
+                  class="absolute -top-6 -right-5 sm:-right-1 w-16 sm:w-20 z-10" 
+                />
+               )
+              }
+              </div>
             </div>
             <div class="w-full text-center sm:text-start">
               <h3
