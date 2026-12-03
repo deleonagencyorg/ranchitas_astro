@@ -1,13 +1,12 @@
 ---
 // src/components/pages/ProductsPage.astro
-import { t } from '../../i18n/i18n';
-import type { Locale } from '../../i18n/i18n';
 import { getLocale } from '../../i18n/i18n';
+import { getAllProducts } from '../../services/api/products';
 import './styles.css';
 import { getNewBadge } from '../../i18n/badges';
 
 const currentLang = getLocale();
-const products = t('items', { namespace: 'products', locale: currentLang }) || [];
+const products = await getAllProducts(currentLang);
 const newBadge = getNewBadge(currentLang);
 ---
 
@@ -20,7 +19,7 @@ const newBadge = getNewBadge(currentLang);
       <div class="grid grid-cols-1 min-[320px]:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 md:gap-6 lg:gap-8" id="products-grid">
         {products.map((product: any) => (
           <a
-            href={`/${currentLang}/${currentLang === 'es' ? 'productos' : 'products'}/${product.id}`}
+            href={`/${currentLang}/${currentLang === 'es' ? 'productos' : 'products'}/${product.id}/`}
             class="product-card h-full rounded-[20px] sm:rounded-[30px] p-4 sm:p-6 md:p-7 lg:p-8 flex flex-col items-center justify-between focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#F86509]"
             style={{ backgroundColor: product.background_color || '#FFFFFF' }}
             data-product-id={product.id}

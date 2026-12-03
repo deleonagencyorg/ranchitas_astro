@@ -518,7 +518,7 @@ const options = dynamicOptions[locale];
     });
 
     // Debug: Check if variables are passed correctly
-    console.log('Script variables:', { labels, options, locale, apiHost, apiToken, contactFormPath });
+    console.log('Script variables:', { labels, options, locale, apiHost, contactFormPath });
 
     // If any of the required elements are missing, exit early
     if (!contactReasonSelect || !countrySelect || !citySelect || !dynamicFields || !form) {

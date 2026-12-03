@@ -1,32 +1,18 @@
 ---
 // src/pages/[lang]/productos/[productId].astro
-import { t, setLocale, type Locale } from '../../../i18n/i18n';
+import { setLocale, type Locale } from '../../../i18n/i18n';
+import { getAllProducts } from '../../../services/api/products';
 import MainLayout from '../../../layouts/MainLayout.astro';
 import ProductDetail from '../../../views/Products/Detail/index.astro';
 import { absoluteUrl } from '../../../config/seo';
 import { productJsonLd, productPageSeo } from '../../../utils/productSeo';
 
-export function getStaticPaths() {
-  // Obtener todos los idiomas y productos disponibles
-  const locales = ['es'];
-  const paths = [];
-
-  for (const locale of locales) {
-    // Obtener productos para este idioma
-    const products = t('items', { namespace: 'products', locale: locale as Locale }) || [];
-    console.log(`Encontrados ${products.length} productos para idioma ${locale}`);
-    
-    // Para cada producto, crear una ruta
-    for (const product of products) {
-      paths.push({
-        params: { lang: locale, productId: product.id },
-        props: { product, currentLang: locale }
-      });
-    }
-  }
-
-  console.log(`Generadas ${paths.length} rutas de productos en español`);
-  return paths;
+export async function getStaticPaths() {
+  const products = await getAllProducts('es');
+  return products.map((product) => ({
+    params: { lang: 'es', productId: product.id },
+    props: { product, currentLang: 'es' as Locale },
+  }));
 }
 
 const { product, currentLang } = Astro.props;

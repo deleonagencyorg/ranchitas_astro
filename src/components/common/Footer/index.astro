@@ -1,7 +1,10 @@
 ---
 // src/components/common/Footer/index.astro
-import { t, type Locale } from '../../../i18n/i18n';
-import { logos } from '../../../config/assets';
+import { type Locale } from '../../../i18n/i18n';
+import { getFooterLabels } from '../../../services/api/footer';
+import { getNavigation, isContactLink } from '../../../services/api/navigation';
+import { getSiteInfo } from '../../../services/api/site';
+import { getSocialMediaLinks, socialByPlatform } from '../../../services/api/social-media';
 import './styles.css';
 import Skeleton from './Skeleton.astro';
 import LazyImage from '../LazyImage.astro';
@@ -13,31 +16,27 @@ export interface Props {
 
 const { currentLang, loading = false } = Astro.props;
 
-// Obtener textos del footer desde los archivos de traducción
-const mainText = t('footer.main_text', { namespace: 'common', locale: currentLang });
-const description = t('footer.description', { namespace: 'common', locale: currentLang });
-const followUs = t('footer.follow_us', { namespace: 'common', locale: currentLang });
-const contactUs = t('footer.contact_us', { namespace: 'common', locale: currentLang });
-const choose = t('footer.choose', { namespace: 'common', locale: currentLang });
-const instagramText = t('footer.instagram_text', { namespace: 'common', locale: currentLang });
-const facebookText = t('footer.facebook_text', { namespace: 'common', locale: currentLang });
-const email = t('footer.email', { namespace: 'common', locale: currentLang });
-const copyrightText = t('footer.copyright', { namespace: 'common', locale: currentLang });
-const ranchitas = t('footer.ranchitas', { namespace: 'common', locale: currentLang });
-const help = t('footer.help', { namespace: 'common', locale: currentLang });
-const tiktokText = t('footer.tiktok_text', { namespace: 'common', locale: currentLang });
-const socialMedia = t('social_media', { namespace: 'common', locale: currentLang }) as any;
-const menuItems = t('menu_items', { namespace: 'common', locale: currentLang }) as any[];
-const mainText2 = t('footer.main_text2', { namespace: 'common', locale: currentLang });
-const emailPlaceholder = t('footer.email_placeholder', { namespace: 'common', locale: currentLang });
-const subscribeButton = t('footer.subscribe_button', { namespace: 'common', locale: currentLang });
-const contact = t('footer.contact', { namespace: 'common', locale: currentLang });
-
-function getMenuHref(id: string) {
-  return (menuItems || []).find((i: any) => i?.id === id)?.href;
-}
-
-const footerMenuItems = (menuItems || []).filter((i: any) => i && i.id !== 'brand' && i.id !== 'contact');
+const [footer, navigation, socialLinks, site] = await Promise.all([
+  getFooterLabels(currentLang),
+  getNavigation(currentLang),
+  getSocialMediaLinks(currentLang),
+  getSiteInfo(),
+]);
+const social = socialByPlatform(socialLinks);
+const menuItems = navigation.items;
+const footerMenuItems = menuItems.filter((item) => !isContactLink(item.href));
+const contactItem = menuItems.find((item) => isContactLink(item.href));
+const mainText = footer.mainText;
+const mainText2 = footer.mainText2;
+const showSecondLine = Boolean(mainText2) && !mainText.trim().endsWith(mainText2.trim());
+const followUs = footer.followUs;
+const contactUs = footer.contactUs;
+const help = footer.help;
+const ranchitas = footer.columnTitle || site.name;
+const facebook = social.facebook;
+const instagram = social.instagram;
+const tiktok = social.tiktok;
+const contactHref = contactItem?.href || `/${currentLang}/${currentLang === 'es' ? 'contacto' : 'contact'}/`;
 ---
 
 {loading ? (
@@ -73,7 +72,7 @@ const footerMenuItems = (menuItems || []).filter((i: any) => i && i.id !== 'bran
           </div>
 
           <h3 class="text-4xl sm:text-6xl font-bold mb-4 sm:mb-6 ">
-            {mainText}<br />{mainText2}
+            {mainText}{showSecondLine && <><br />{mainText2}</>}
           </h3>
           
           <!-- Formulario de Newsletter -->
@@ -111,14 +110,14 @@ const footerMenuItems = (menuItems || []).filter((i: any) => i && i.id !== 'bran
               {followUs}
             </h3>
             <div class="flex flex-col space-y-2 sm:space-y-3">
-              <a href={socialMedia?.facebook?.url || '#'} target="_blank" rel="noopener noreferrer" class="font-sans text-sm sm:text-xl hover:text-accent transition-colors duration-200">
-                {facebookText}
+              <a href={facebook?.url || '#'} target="_blank" rel="noopener noreferrer" class="font-sans text-sm sm:text-xl hover:text-accent transition-colors duration-200">
+                {facebook?.name}
               </a>
-              <a href={socialMedia?.instagram?.url || '#'} target="_blank" rel="noopener noreferrer" class="font-sans text-sm sm:text-xl hover:text-accent transition-colors duration-200">
-                {instagramText}
+              <a href={instagram?.url || '#'} target="_blank" rel="noopener noreferrer" class="font-sans text-sm sm:text-xl hover:text-accent transition-colors duration-200">
+                {instagram?.name}
               </a>
-              <a href={socialMedia?.tiktok?.url || '#'} target="_blank" rel="noopener noreferrer" class="font-sans text-sm sm:text-xl hover:text-accent transition-colors duration-200">
-                {tiktokText}
+              <a href={tiktok?.url || '#'} target="_blank" rel="noopener noreferrer" class="font-sans text-sm sm:text-xl hover:text-accent transition-colors duration-200">
+                {tiktok?.name}
               </a>
             </div>
           </div>
@@ -129,7 +128,7 @@ const footerMenuItems = (menuItems || []).filter((i: any) => i && i.id !== 'bran
               {help}
             </h3>
             <div class="flex flex-col space-y-2 sm:space-y-3">
-              <a href={getMenuHref('contact') || `/${currentLang}/${currentLang === 'es' ? 'contacto' : 'contact'}`} class="font-sans text-sm sm:text-xl hover:text-accent transition-colors duration-200">
+              <a href={contactHref} class="font-sans text-sm sm:text-xl hover:text-accent transition-colors duration-200">
                 {contactUs}
               </a>
             </div>

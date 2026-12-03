@@ -1,13 +1,12 @@
 ---
 // src/components/pages/ProductsPage.astro
-import { t } from '../../i18n/i18n';
-import type { Locale } from '../../i18n/i18n';
 import { getLocale } from '../../i18n/i18n';
+import { getAllProducts } from '../../services/api/products';
 import './styles.css';
 
 const currentLang = getLocale();
-const products = t('items', { namespace: 'products', locale: currentLang });
-const categories = t('categories', { namespace: 'products', locale: currentLang });
+const products = await getAllProducts(currentLang);
+const categories: Record<string, string> = {};
 
 // Obtener categorías únicas de los productos
 const uniqueCategories = Object.keys(categories);
@@ -16,8 +15,8 @@ const uniqueCategories = Object.keys(categories);
 <div class="bg-white py-12">
   
   <div class="container mx-auto px-4 sm:px-6 lg:px-12">
-    <h1 class="text-4xl font-bold text-center mb-4">{t('page.title', { namespace: 'products' })}</h1>
-    <p class="text-lg text-gray-600 text-center mb-10 max-w-3xl mx-auto">{t('page.description', { namespace: 'products' })}</p>
+    <h1 class="text-4xl font-bold text-center mb-4"></h1>
+    <p class="text-lg text-gray-600 text-center mb-10 max-w-3xl mx-auto"></p>
     
     <!-- Filtro de categorías -->
     <div class="flex flex-wrap justify-center mb-8 gap-2">
@@ -32,7 +31,7 @@ const uniqueCategories = Object.keys(categories);
     </div>
     
     {products.length === 0 ? (
-      <p class="text-center text-gray-500">{t('page.no_products', { namespace: 'products' })}</p>
+      <p class="text-center text-gray-500">{currentLang === 'es' ? 'No hay productos para mostrar.' : 'No products to show.'}</p>
     ) : (
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="products-grid">
         {products.map((product: any) => (
@@ -54,7 +53,7 @@ const uniqueCategories = Object.keys(categories);
                   href={`/${currentLang}/${currentLang === 'es' ? 'productos' : 'products'}/${product.id}`} 
                   class="inline-block bg-yellow-500 hover:bg-yellow-600 text-white py-2 px-4 rounded-md transition-colors duration-300"
                 >
-                  {t('page.view_details', { namespace: 'products' })}
+                  {currentLang === 'es' ? 'Ver detalle' : 'View details'}
                 </a>
               </div>
             </div>

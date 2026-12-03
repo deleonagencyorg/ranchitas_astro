@@ -3,10 +3,10 @@ import { useEffect, useState } from 'react';
 
 /**
  * Hook para usar traducciones en componentes React
- * @param namespace Espacio de nombres opcional (por defecto 'common')
+ * @param namespace Espacio de nombres
  * @returns Objeto con función t para traducir y lenguaje actual
  */
-export const useTranslation = (namespace = 'common') => {
+export const useTranslation = (namespace: string) => {
   const [language, setLanguage] = useState(i18next.language);
 
   useEffect(() => {

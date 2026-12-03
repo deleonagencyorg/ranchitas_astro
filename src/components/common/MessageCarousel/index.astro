@@ -1,5 +1,5 @@
 ---
-import { t, type Locale } from '../../../i18n/i18n';
+import { type Locale } from '../../../i18n/i18n';
 
 interface Props {
   currentLang: Locale;
@@ -13,7 +13,7 @@ interface Message {
 const { currentLang } = Astro.props;
 
 // Obtener los mensajes del archivo de traducción
-const messages = t('messagetop', { namespace: 'common', locale: currentLang }) as Message[] || [];
+const messages: Message[] = [];
 ---
 
 <!-- <div id="message-carousel" class="w-full bg-[#ca0203]  text-white py-8 md:py-4  relative overflow-hidden z-10">

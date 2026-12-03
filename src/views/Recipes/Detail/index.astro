@@ -10,6 +10,7 @@ import RelatedRecipesCarousel from '../../../components/recipes/RelatedRecipesCa
 import SocialShare from '../../../components/common/SocialShare.astro';
 import VideoModal from '../../../components/common/VideoModal.astro';
 import { buildVideoModalOnclick, getRecipeVideoHost } from '../../../utils/video';
+import { getAllRecipes } from '../../../services/api/recipes';
 
 interface RecipeItem {
   id: string;
@@ -33,15 +34,7 @@ interface RecipeItem {
 const { currentLang, recipeId } = Astro.props;
 
 // Import all recipe files with static glob and filter by language
-const recipeModules = import.meta.glob<{ default: RecipeItem }>("../../../locales/*/recipes/*.json");
-const allRecipes: RecipeItem[] = [];
-for (const path in recipeModules) {
-  const lang = path.split('/')[4];
-  if (lang === currentLang) {
-    const mod = await recipeModules[path]();
-    allRecipes.push(mod.default);
-  }
-}
+const allRecipes = await getAllRecipes(currentLang);
 
 // Find current recipe
 const recipe = allRecipes.find((item: RecipeItem) => item.id === recipeId);

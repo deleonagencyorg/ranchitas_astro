@@ -19,6 +19,9 @@ import './styles.css';
 
 // i18n and Data Imports
 import { t, getLocale } from '../../i18n/i18n';
+import { getAllProducts } from '../../services/api/products';
+import { bannersOr } from '../../services/api/catalog';
+import { getSiteTextMap, text } from '../../services/api/site-texts';
 import { InstagramEmbed } from 'react-social-media-embed';
 import { main } from 'framer-motion/client';
 import { detectLocale } from '../../services/geoService';
@@ -34,33 +37,50 @@ const { loading = false } = Astro.props;
 
 // Language and Data Setup
 const currentLang = getLocale();
-const homeAssets = t('home', { namespace: 'common', locale: currentLang }) || {};
-const recipesAssets = t('', { namespace: 'recipes', locale: currentLang }) || {};
-const galleryAssets = t('', { namespace: 'gallery', locale: currentLang }) || {};
-const aboutAssets = t('', { namespace: 'aboutus', locale: currentLang }) || {};
-const brandsAssets = t('', { namespace: 'brands', locale: currentLang }) || {};
-const cardQuizAssets = t('cardQuiz', { namespace: 'common', locale: currentLang }) || {};
-const newsAssets =  t('', { namespace: 'news', locale: currentLang }) || {};
-const products = t('items', { namespace: 'products', locale: currentLang }) || [];
-const textHome = t('home.text_home', { namespace: 'common', locale: currentLang }) || {};
-const cardVideo = t('cardVideo', { namespace: 'common', locale: currentLang }) || {};
+const [products, texts, bannerSlides, brandsAssets] = await Promise.all([
+  getAllProducts(currentLang),
+  getSiteTextMap(currentLang),
+  bannersOr<any>(currentLang),
+  Promise.resolve(t('', { namespace: 'brands', locale: currentLang }) || {}),
+]);
+const cardQuizAssets = {
+  badge: text(texts, 'cardQuiz.badge'),
+  title: text(texts, 'cardQuiz.title'),
+  titleHighlight: text(texts, 'cardQuiz.titleHighlight'),
+  description1: text(texts, 'cardQuiz.description1'),
+  titleButton: text(texts, 'cardQuiz.titleButton'),
+  imageSrc: text(texts, 'cardQuiz.imageSrc'),
+  backgroundColor: text(texts, 'cardQuiz.backgroundColor'),
+};
+const textHome = {
+  title: text(texts, 'home.text_home.title'),
+  subtitle: text(texts, 'home.text_home.subtitle'),
+  description: text(texts, 'home.text_home.description'),
+  descrition2: text(texts, 'home.text_home.descrition2'),
+  button: '',
+  button2: '',
+};
+const cardVideo = {
+  videoSrc: text(texts, 'cardVideo.videoSrc'),
+  backgroundColor: text(texts, 'cardVideo.backgroundColor'),
+};
+const recipeTitle = text(texts, 'recipes.home.title');
+const recipeSubtitle = text(texts, 'recipes.home.subtitle');
+const recipeMore = text(texts, 'recipes.home.view_more');
 const brandsList = brandsAssets.brands || [];
 const zibasBrand = brandsList.find((brand: any) => brand.id === 'ranchitas');
 const zibasProducts = zibasBrand?.products || [];
 
-const commonAssets = t('assets.slider', { namespace: 'common', locale: currentLang }) || [];
-const slidesRaw = Array.isArray(commonAssets)
-  ? commonAssets
-      .filter((asset: any) => asset && typeof asset === 'object' && asset.desktop && asset.mobile)
-      .map((asset: any) => ({
-        desktop: asset.desktop,
-        mobile: asset.mobile,
-        alt: asset.alt || "Ranchitas",
-        title: asset.title || '',
-        subtitle: asset.description || '',
-        link: asset.url || asset.link || '#'
-      }))
-  : [];
+const slidesRaw = (Array.isArray(bannerSlides) ? bannerSlides : [])
+  .filter((asset) => asset && asset.desktop && asset.mobile)
+  .map((asset) => ({
+    desktop: asset.desktop,
+    mobile: asset.mobile,
+    alt: asset.alt || 'Ranchitas',
+    title: asset.title || '',
+    subtitle: asset.description || '',
+    link: asset.link || '#',
+  }));
 
 // Detectar país y filtrar slides según ubicación
 const { country: countryCode } = detectLocale(Astro.request);
@@ -161,8 +181,9 @@ const featuredLabel = currentLang==='es' ? 'DESTACADOS' : 'FEATURED';
     <section id="recipes" class="w-full pt-4 pb-0 !bg-white" transition:animate="slide">
       <div class="relative z-10 mx-auto px-2 sm:px-4 mb-0">
         <RecipesCarousel 
-          title={recipesAssets.home?.title || 'DESCUBRE NUEVOS SABORES CON NUESTRAS'}
-          textButton={recipesAssets.home?.view_more || 'Ver Todas'}
+          title={recipeTitle || undefined}
+          subtitle={recipeSubtitle || undefined}
+          textButton={recipeMore || undefined}
           detail={false}
         />
       </div>

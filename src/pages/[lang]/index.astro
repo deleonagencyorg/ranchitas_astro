@@ -1,6 +1,7 @@
 ---
 import { routesConfig, getRouteById } from '../../config/routes';
-import { setLocale, t, type Locale } from '../../i18n/i18n';
+import { setLocale, type Locale } from '../../i18n/i18n';
+import { siteText } from '../../services/api/site-texts';
 import MainLayout from '../../layouts/MainLayout.astro';
 // Importa el componente de contenido directamente
 import HomePageContent from '../../views/Home/index.astro';
@@ -24,8 +25,8 @@ if (!homeRoute) {
   throw new Error("Home route configuration is missing.");
 }
 
-const pageTitle = homeRoute.metaTitleKey ? t(homeRoute.metaTitleKey) : 'Home';
-const pageDescription = homeRoute.metaDescriptionKey ? t(homeRoute.metaDescriptionKey) : '';
+const pageTitle = homeRoute.metaTitleKey ? await siteText(lang, homeRoute.metaTitleKey) : 'Home';
+const pageDescription = homeRoute.metaDescriptionKey ? await siteText(lang, homeRoute.metaDescriptionKey) : '';
 
 const ContentComponent = HomePageContent; // Asignación directa para la página de inicio
 

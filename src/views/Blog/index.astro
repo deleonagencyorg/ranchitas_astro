@@ -22,8 +22,9 @@ interface BlogPostFrontmatter {
 }
 
 const { currentLang } = Astro.props;
-const pageTitle = t('meta.news.title', { namespace: 'common', locale: currentLang });
-const pageDescription = t('meta.news.description', { namespace: 'common', locale: currentLang });
+const newsCopy = t('', { namespace: 'news', locale: currentLang }) || {};
+const pageTitle = newsCopy.meta?.title || '';
+const pageDescription = newsCopy.page?.description || '';
 
 const sectionKicker = currentLang === 'es' ? 'Noticias Ranchitas' : 'Ranchitas News';
 const heroTitle = currentLang === 'es' ? 'Historias, novedades y todo sobre el ' : 'Stories, news and everything about the ';

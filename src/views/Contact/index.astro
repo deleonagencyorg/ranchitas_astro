@@ -1,6 +1,7 @@
 ---
 // src/views/Contact/index.astro
-import { t, getLocale } from '../../i18n/i18n';
+import { getLocale } from '../../i18n/i18n';
+import { siteText } from '../../services/api/site-texts';
 import type { Locale } from '../../i18n/i18n';
 import MainLayout from '../../layouts/MainLayout.astro';
 import Breadcrumb from '../../components/common/Breadcrumb/Breadcrumb.astro';
@@ -32,8 +33,8 @@ const locale = currentLang || getLocale();
 const contact = locale === 'es' ? contactEs : contactEn;
 
 // Meta information
-const title = t('meta.contact.title', { namespace: 'common', locale });
-const metaDescription = t('meta.contact.description', { namespace: 'common', locale });
+const title = await siteText(locale, 'meta.contact.title');
+const metaDescription = await siteText(locale, 'meta.contact.description');
 console.log('headerColorConfig in Contact:', headerColorConfig);
 const headerColors = {
   backgroundColor: '#FAF0D5',
