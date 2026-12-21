@@ -1,6 +1,7 @@
 ---
 // Breadcrumb.astro - Component for showing navigation breadcrumbs
 import { t, getLocale } from '../../../i18n/i18n';
+import { siteText } from '../../../services/api/site-texts';
 import type { Locale } from '../../../i18n/i18n';
 import './styles.css';
 
@@ -58,13 +59,21 @@ const segments = cleanPath ? cleanPath.split('/') : [];
 const section = segments.length > 0 ? segments[0] : '';
 
 // Get section title from translations - use the locale from the URL path
+const sectionMetaKey: Record<string, string> = {
+  productos: 'meta.products.title',
+  products: 'meta.products.title',
+  recetas: 'meta.recipes.title',
+  recipes: 'meta.recipes.title',
+  contacto: 'meta.contact.title',
+  contact: 'meta.contact.title',
+};
+
 let sectionTitle = '';
 if (section) {
-  // First try to get the title from the common namespace
-  sectionTitle = t(`meta.${section}.title`, { namespace: 'common', locale: pathLocale });
-  
-  // If not found, try the section-specific namespace (e.g., brands namespace for /brands)
-  if (sectionTitle === `meta.${section}.title`) {
+  const metaKey = sectionMetaKey[section];
+  sectionTitle = metaKey ? await siteText(pathLocale, metaKey) : '';
+
+  if (!sectionTitle) {
     sectionTitle = t('title', { namespace: section, locale: pathLocale });
   }
   
@@ -84,7 +93,7 @@ const homeUrl = `/`;
     <ol class="breadcrumb-list">
       <!-- Home link always present -->
       <li class="breadcrumb-item" style={`color: ${textColorValue};`}>
-        <a href={homeUrl} class="breadcrumb-link home-link" style={`color: ${textColorValue};`} aria-label={t('meta.home.title', { namespace: 'common' })}>
+        <a href={homeUrl} class="breadcrumb-link home-link" style={`color: ${textColorValue};`} aria-label={await siteText(pathLocale, 'meta.home.title')}>
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="breadcrumb-home-icon">
             <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
             <polyline points="9 22 9 12 15 12 15 22"></polyline>

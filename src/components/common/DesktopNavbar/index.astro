@@ -1,11 +1,11 @@
 ---
 import LanguageSwitcher from '../../i18n/LanguageSwitcher.astro';
-import { t, type Locale } from '../../../i18n/i18n';
+import { type Locale } from '../../../i18n/i18n';
 import { logos } from '../../../config/assets';
 import type { HeaderColorConfig } from '../../../config/headerColors';
 import SocialMediaIcons from '../SocialMediaIcons/index.astro';
-import productsEs from '../../../locales/es/products.json';
-import productsEn from '../../../locales/en/products.json';
+import { getAllProducts } from '../../../services/api/products';
+import { getNavigation, isProductsLink } from '../../../services/api/navigation';
 import { getNewBadge } from '../../../i18n/badges';
 
 export interface Props {
@@ -19,11 +19,11 @@ const { currentLang, headerColorConfig } = Astro.props;
 const { pathname } = Astro.url;
 const currentPath = pathname;
 
-// Obtener los datos de social media y menú desde las traducciones
-const menuItems = t('menu_items', { namespace: 'common', locale: currentLang }) as any[];
-
-const productsData = currentLang === 'es' ? productsEs : productsEn;
-const productsItems = (productsData as any)?.items ?? [];
+const [navigation, productsItems] = await Promise.all([
+  getNavigation(currentLang),
+  getAllProducts(currentLang),
+]);
+const menuItems = navigation.items;
 const productsBasePath = `/${currentLang}/${currentLang === 'es' ? 'productos' : 'products'}`;
 const productsMenuTitle = currentLang === 'es' ? 'Nuestros Productos' : 'Our Products';
 const newBadge = getNewBadge(currentLang);
@@ -49,7 +49,7 @@ const newBadge = getNewBadge(currentLang);
   <!-- Menu -->
   <div class="flex space-x-10" id="desktop-menu-items">
     {menuItems && menuItems.map((item: any) => (
-      item?.id === 'products' ? (
+      isProductsLink(item?.href || '') ? (
         <div class="group">
           <a
             href={item.href}
@@ -88,7 +88,7 @@ const newBadge = getNewBadge(currentLang);
                   <div class="flex gap-6 pr-2" style="scroll-snap-type: x mandatory;">
                     {productsItems.map((product: any) => (
                       <a
-                        href={`${productsBasePath}/${product.id}`}
+                        href={`${productsBasePath}/${product.id}/`}
                         class="bg-primaryCream rounded-2xl p-6 min-w-[260px] max-w-[260px] hover:opacity-90 transition flex-shrink-0"
                         style="scroll-snap-align: start;"
                       >

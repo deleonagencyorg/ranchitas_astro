@@ -1,7 +1,9 @@
 ---
 import LanguageSwitcher from '../../i18n/LanguageSwitcher.astro';
 import LocalizedImage from '../LazyImage.astro';
-import { t, type Locale } from '../../../i18n/i18n';
+import { type Locale } from '../../../i18n/i18n';
+import { getNavigation } from '../../../services/api/navigation';
+import { getSocialMediaLinks, socialByPlatform } from '../../../services/api/social-media';
 import { socialMediaIconUrls, logos } from '../../../config/assets';
 import type { HeaderColorConfig } from '../../../config/headerColors';
 import SocialMediaIcons from '../SocialMediaIcons/index.astro';
@@ -13,13 +15,11 @@ export interface Props {
 
 const { currentLang, headerColorConfig } = Astro.props;
 
-// Obtener los datos de social media y menú desde las traducciones
-const socialMedia = t('social_media', { namespace: 'common', locale: currentLang }) as any;
-const menuItems = t('menu_items', { namespace: 'common', locale: currentLang }) as any[];
-
-// Traducciones
-const openMenuLabel = t('menu_labels.open_main_menu', { namespace: 'common', locale: currentLang }) || 'Open main menu';
-const closeMenuLabel = t('menu_labels.close_main_menu', { namespace: 'common', locale: currentLang }) || 'Close main menu';
+const navigation = await getNavigation(currentLang);
+const socialMedia = socialByPlatform(await getSocialMediaLinks(currentLang));
+const menuItems = navigation.items;
+const openMenuLabel = navigation.openMenuLabel;
+const closeMenuLabel = navigation.closeMenuLabel;
 
 ---
 

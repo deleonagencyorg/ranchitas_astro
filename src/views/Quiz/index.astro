@@ -1,5 +1,8 @@
 ---
-import { type Locale, t } from '../../i18n/i18n';
+import { type Locale } from '../../i18n/i18n';
+import { getAllProducts } from '../../services/api/products';
+import { getAllRecipes } from '../../services/api/recipes';
+import { siteText } from '../../services/api/site-texts';
 import QuizGame from '../../components/quiz/QuizGame.jsx';
 import SocialShare from '../../components/common/SocialShare.astro';
 
@@ -10,20 +13,8 @@ interface Props {
 const { currentLang } = Astro.props;
 
 const quizData = await import(`../../locales/${currentLang}/quiz.json`);
-const productsData = await import(`../../locales/${currentLang}/products.json`);
-
-const products = (productsData as any)?.items ?? [];
-
-const recipeModules = import.meta.glob<{ default: any }>(`../../locales/*/recipes/*.json`);
-const recipes: any[] = [];
-
-for (const path in recipeModules) {
-  const lang = path.split('/')[3];
-  if (lang === currentLang) {
-    const mod = await recipeModules[path]();
-    if (mod?.default) recipes.push(mod.default);
-  }
-}
+const products = await getAllProducts(currentLang);
+const recipes = [...await getAllRecipes(currentLang)];
 
 // Ordenar recetas: primero las más recientes (con fecha), al final las sin fecha
 recipes.sort((a, b) => {
@@ -59,8 +50,8 @@ const shareId = `quiz-share-${currentLang}`;
     <SocialShare
       shareId={shareId}
       url={Astro.url.href}
-      title={t('cardQuiz.title', { namespace: 'common', locale: currentLang }) as string}
-      description={t('cardQuiz.description1', { namespace: 'common', locale: currentLang }) as string}
+      title={await siteText(currentLang, 'cardQuiz.title')}
+      description={await siteText(currentLang, 'cardQuiz.description1')}
       platforms={['facebook','twitter','whatsapp','telegram']}
       showLabels={true}
       round={true}

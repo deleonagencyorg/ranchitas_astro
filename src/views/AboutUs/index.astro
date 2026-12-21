@@ -1,6 +1,5 @@
 ---
 import Layout from '../../layouts/MainLayout.astro';
-import { t } from '../../i18n/i18n';
 import type { Locale } from '../../i18n/i18n';
 import type { HeaderColorConfig } from '../../config/headerColors';
 import Breadcrumb from '../../components/common/Breadcrumb/Breadcrumb.astro';
@@ -18,12 +17,9 @@ export interface Props {
 
 const { currentLang = 'es', headerColorConfig } = Astro.props;
 
-// Get translations from common.json
-const title = t('about_us.title', { namespace: 'common', locale: currentLang });
-const metaDescription = t('meta.about_us.description', { namespace: 'common', locale: currentLang });
-
-// Importar contenido específico de aboutus.json
 const aboutUsContent = await import(`../../locales/${currentLang}/aboutus.json`);
+const title = aboutUsContent.title;
+const metaDescription = aboutUsContent.intro;
 const historyTitle = aboutUsContent.title;
 const historySubtitle = aboutUsContent.subtitle;
 const historyIntro = aboutUsContent.intro;

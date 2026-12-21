@@ -1,6 +1,8 @@
 ---
 // src/views/Recipes/index.astro
 import { getLocale } from '../../i18n/i18n';
+import { getAllProducts } from '../../services/api/products';
+import { getAllRecipes } from '../../services/api/recipes';
 import './styles.css';
 import RecipeCardLarge from '../../components/recipes/RecipeCardLarge.astro';
 import RecipeCardSmall from '../../components/recipes/RecipeCardSmall.astro';
@@ -25,19 +27,7 @@ interface Recipe {
 }
 
 const currentLang = getLocale();
-
-// Get all recipe files with correct Vite glob typing
-const recipeModules = import.meta.glob<{default: Recipe}>('../../locales/*/recipes/*.json');
-const allRecipes: Recipe[] = [];
-
-// Process each file
-for (const path in recipeModules) {
-  const lang = path.split('/')[3];
-  if (lang === currentLang) {
-    const module = await recipeModules[path]();
-    allRecipes.push(module.default);
-  }
-}
+const allRecipes = [...await getAllRecipes(currentLang)];
 
 // Ordenar recetas: primero las más recientes (con fecha), al final las sin fecha
 allRecipes.sort((a, b) => {
@@ -116,17 +106,10 @@ const uniqueCategories = [...new Set(allRecipes.map(r => normalizeType(r)).filte
 
 // Cargar catálogo de productos desde locales por idioma actual
 interface ProductItem { id: string; name: string; description?: string; }
-const productModules = import.meta.glob<{ default: { items: ProductItem[] } }>('../../locales/*/products.json');
+const catalog = await getAllProducts(currentLang);
 const productMap: Record<string, ProductItem> = {};
-
-for (const path in productModules) {
-  const lang = path.split('/')[3];
-  if (lang === currentLang) {
-    const mod = await productModules[path]();
-    for (const item of (mod.default.items || [])) {
-      productMap[item.id] = item;
-    }
-  }
+for (const item of catalog) {
+  productMap[item.id] = { id: item.id, name: item.name, description: item.description };
 }
 
 // Opciones de productos para el selector: tomar TODOS los productos del catálogo del idioma actual

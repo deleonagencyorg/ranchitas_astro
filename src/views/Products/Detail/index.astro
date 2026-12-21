@@ -1,7 +1,8 @@
 ---
 // src/views/Products/Detail/index.astro
 import { t } from '../../../i18n/i18n';
-import type { Locale } from '../../../i18n/i18n';
+import { getAllProducts } from '../../../services/api/products';
+import { getSiteTextMap, text } from '../../../services/api/site-texts';
 import './styles.css';
 import { initProductDetail } from './scripts.js';
 import CardQuiz from '../../../components/common/cardQuiz/index.astro';
@@ -47,20 +48,26 @@ interface Product {
 const { currentLang, productId } = Astro.props;
 
 // Obtener datos desde traducciones
-const productsAssets = t('home', { namespace: 'products', locale: currentLang }) || {};
-const products = t('items', { namespace: 'products', locale: currentLang as Locale }) || [];
-const stockists = t('stockist', { namespace: 'products', locale: currentLang as Locale }) || [];
-const product = products.find((item: Product) => item.id === productId);
+const products = await getAllProducts(currentLang);
+const product = products.find((item) => item.id === productId);
 const brandsAssets = t('', { namespace: 'brands', locale: currentLang }) || {};
-const newsAssets =  t('', { namespace: 'news', locale: currentLang }) || {};
 const brandsList = brandsAssets.brands || [];
 const zibasBrand = brandsList.find((brand: any) => brand.id === 'ranchitas');
-const cardQuizAssets = t('cardQuiz', { namespace: 'common', locale: currentLang }) || {};
+const quizCopy = await getSiteTextMap(currentLang);
+const cardQuizAssets = {
+  badge: text(quizCopy, 'cardQuiz.badge'),
+  title: text(quizCopy, 'cardQuiz.title'),
+  titleHighlight: text(quizCopy, 'cardQuiz.titleHighlight'),
+  description1: text(quizCopy, 'cardQuiz.description1'),
+  titleButton: text(quizCopy, 'cardQuiz.titleButton'),
+  imageSrc: text(quizCopy, 'cardQuiz.imageSrc'),
+  backgroundColor: text(quizCopy, 'cardQuiz.backgroundColor'),
+};
 const zibasProducts = (zibasBrand?.products || []).filter((product: any) => product.id !== productId);
 
 // Si el producto no existe, lanzar error
 if (!product || Object.keys(product).length === 0) {
-  throw new Error(t('errors.product_not_found', { locale: currentLang }));
+  throw new Error(`Product not found: ${productId}`);
 }
 
 // Asegurar que todas las propiedades necesarias existan
@@ -80,15 +87,13 @@ const safeProduct: Product = {
 };
 
 // Nutrition data
-const detailPage = t('detailPage', { namespace: 'products', locale: currentLang as Locale }) || {};
-const nutrition = (product as any)?.nutrition || (detailPage as any)?.nutrition || null;
+const nutrition = product.nutrition || null;
 
 // Verificar si el producto tiene información nutricional
 const hasNutrition = nutrition && nutrition.rows && nutrition.rows.length > 0;
 
 // Obtener todos los productos como un array
-const productsData = t('items', { locale: currentLang, namespace: 'products' }) || [];
-const allProductsArray = Array.isArray(productsData) ? productsData : [];
+const allProductsArray = products;
 
 // Filtrar productos relacionados - simplificado para evitar errores
 let relatedProducts: any[] = [];
@@ -248,7 +253,7 @@ const newBadge = getNewBadge(currentLang);
                 {relatedProducts.map((product: any) => (
                   <div class="swiper-slide h-auto mt-5">
                     <a
-                      href={`/${currentLang}/${currentLang === 'es' ? 'productos' : 'products'}/${product.id}`}
+                      href={`/${currentLang}/${currentLang === 'es' ? 'productos' : 'products'}/${product.id}/`}
                       class="related-product-card h-full rounded-[20px] sm:rounded-[25px] md:rounded-[30px] p-3 sm:p-4 md:p-5 lg:p-6 transition-all duration-300 hover:scale-[1.03] hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#F86509]"
                       style={{ backgroundColor: product.background_color }}
                     >

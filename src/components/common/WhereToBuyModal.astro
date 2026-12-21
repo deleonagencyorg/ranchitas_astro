@@ -1,6 +1,7 @@
 œ---
 // src/components/common/WhereToBuyModal.astro
-import { t, type Locale } from '../../i18n/i18n';
+import { type Locale } from '../../i18n/i18n';
+import { getStockists } from '../../services/api/sections';
 
 interface Props {
   currentLang: Locale;
@@ -16,7 +17,7 @@ interface Stockist {
 }
 
 // Obtener los stockists desde las traducciones
-const stockists = t('stockist', { namespace: 'products', locale: currentLang as Locale }) || [];
+const stockists = await getStockists(currentLang);
 ---
 
 <!-- Where to buy modal -->
